@@ -217,7 +217,10 @@ traduz cada alerta em regra legível. No \textbf{estágio 2}, um SVM linear trei
 com o \textit{golden set} e os vereditos do analista classifica cada alerta como
 ataque ou benigno. Antes de entrar em produção, cada novo modelo passa por um portão
 de validação contra o \textit{golden set}, que reúne cenários sintéticos (varredura
-e \textit{beacon} de C2) e 14.615 fluxos rotulados do CIC-IDS-2017.
+e \textit{beacon} de C2) e 14.615 fluxos rotulados do CIC-IDS-2017, e reprova quem, em
+qualquer cenário, perder mais de 0,10 de \textit{recall} ou exceder 2\% de falso
+positivo. O retreino não usa o tráfego recente: as janelas passam 7 dias em
+quarentena e têm peso de recência com meia-vida de 14 dias.
 
 \section{Resultados}
 \textbf{MVP1.} No \texttt{KDDTest+}, todos os modelos perdem de 16 a 23 pontos de
@@ -250,12 +253,12 @@ seleção de 18 atributos manteve a acurácia acima de 95\%.
 \textbf{MVP2 --- validação dos estágios.} O estágio 1 detectou
 \textbf{100\%} das varreduras e de 89\% a 98\% dos \textit{beacons} de C2, com
 0,6\% de falso positivo (Tabela \ref{tab:mvp2}): são ataques que geram fluxos raros,
-que é o que o \textit{Isolation Forest} isola. A árvore \textit{surrogate} reproduz
-99,7\% das suas decisões.
+que é o que o \textit{Isolation Forest} isola. A árvore \textit{surrogate} concorda
+com 99,7\% das suas decisões e recupera 75\% dos seus alertas.
 
 O ataque volumoso do CIC-IDS-2017 é o oposto: milhares de fluxos quase idênticos
 formam um aglomerado denso, que um detector de raridade não marca. É o caso que
-motiva o estágio 2. Com os \textbf{mesmos 17 atributos}, o SVM o detectou com
+motiva o estágio 2. Com os \textbf{mesmos 17 atributos}, o SVM, avaliado isoladamente, o detectou com
 \textit{recall} de \textbf{1,0}, F1 de 0,95 e 0,6\% de falso positivo.
 
 No SVM em produção (Figura \ref{fig:svm3d}), a maior parte dos 515 erros (3,7\% de
@@ -264,7 +267,7 @@ ou seja, falsos positivos, o erro preferível em um IDS.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.9\linewidth]{svm_hiperplano_3d.png}
+	\includegraphics[width=0.75\linewidth]{svm_hiperplano_3d.png}
 	\caption{SVM em produção, em base alinhada ao hiperplano (plano cinza).}
 	\label{fig:svm3d}
 \end{figure}
@@ -329,9 +332,10 @@ A \textit{Decision Tree} foi o melhor classificador em lote. No sistema em tempo
 estágios se complementam: o \textit{Isolation Forest} sinaliza o que é raro, seja
 ataque ou falha de infraestrutura, e o SVM separa um caso do outro. Isso reduziu em
 91\% os alertas encaminhados ao analista em um dia de operação e manteve a varredura
-de portas classificada como ataque. Como trabalho futuro, a visão agregada por
-\textit{host} de origem permitirá que o estágio 1 também encaminhe ao SVM os ataques
-volumosos, que hoje só o estágio 2 reconhece.
+de portas classificada como ataque. Em cascata, porém, os ataques volumosos ficam abaixo do
+piso de gravação do estágio 1 e não chegam ao SVM. Como trabalho futuro, a visão
+agregada por \textit{host} de origem permitirá que o estágio 1 os encaminhe ao
+estágio 2.
 
 \section{Referências}
 \renewcommand*{\bibfont}{\scriptsize}

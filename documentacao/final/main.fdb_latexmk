@@ -1,12 +1,12 @@
 # Fdb version 4
-["biber main"] 1795901642.15549 "main.bcf" "main.bbl" "main" 1795901826.74038 0
-  "main.bcf" 1795901826.58305 115724 9343e1b19c91ef5d17bdb3da3b460fb9 "pdflatex"
+["biber main"] 1795901642.15549 "main.bcf" "main.bbl" "main" 1795902418.50776 0
+  "main.bcf" 1795902418.33688 115724 9343e1b19c91ef5d17bdb3da3b460fb9 "pdflatex"
   "referencias.bib" 1795890804.78461 8517 0dd350ca3148d4fcb02c67835407b9f8 ""
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1795901822.51228 "main.tex" "main.pdf" "main" 1795901826.74065 0
+["pdflatex"] 1795902414.04054 "main.tex" "main.pdf" "main" 1795902418.50804 0
   "../../notebooks/figuras/A6_fronteiras_pca.png" 1795476464.43894 669332 4b6f24c92d8fe55ee109c48d50e59bd2 ""
   "../../notebooks/figuras/A7_recall_por_categoria.png" 1795476467.57736 53907 7939cfdfd5ecd74911509506c2a8693b ""
   "../../notebooks/figuras/B1_isolation_forest.png" 1795476063.39398 201360 0e08beaea550e6cf277eca5a21e5d8dd ""
@@ -267,15 +267,16 @@
   "decisiontree_features.png" 1787766008.5242 66258 c7bd006d7a521882a915e65d9d8ef846 ""
   "fases.tex" 1795439857.40389 2022 bd7bc4df6757830e4a133edee7ad6157 ""
   "logoinovatcc2.png" 1787766008.5242 8563 2bdf1bdf926197f2974618836c072c1d ""
-  "main.aux" 1795901826.57605 26501 b306fd8b55b19ce6fb472dc6bdc0dfc0 "pdflatex"
+  "main.aux" 1795902418.32704 26630 8355671217ad5e7daf5e5856ab9d37da "pdflatex"
   "main.bbl" 1795901643.27147 47649 d41fbb49faf614177110a436306031cc "biber main"
-  "main.out" 1795901826.58005 6998 b452d98f80c3a652b9f5247e249e6d72 "pdflatex"
-  "main.run.xml" 1795901826.58475 2406 65f433d9d0e748bcfb8eb7e240bd3347 "pdflatex"
-  "main.tex" 1795901817.7292 104868 6a0dfa514f036f7ed54c00c4f98a3533 ""
+  "main.out" 1795902418.33188 7204 9112697a93a31982a8578aed3e28d817 "pdflatex"
+  "main.run.xml" 1795902418.33804 2406 65f433d9d0e748bcfb8eb7e240bd3347 "pdflatex"
+  "main.tex" 1795902407.80799 104438 d75f5c5c56c85a9fec72060fcc03507c ""
   "matriz_corr.png" 1787766008.5382 156449 45a58e1a2b1d3cded6c558b8419298b6 ""
   "pca2d-dashboard.jpg" 1795789614.69196 154515 daea848d41b497fd81c5c5f34033bfcf ""
   "pcaXvariancia.png" 1787766008.5382 35151 bcc0b7e7568402afd7b57957b9fa9bc1 ""
   "pca_classes.png" 1787766008.5382 71643 b0a798c9df96fb51945893d36f1d3d4b ""
+  "simbologia.tex" 1795890804.78461 2836 76eca1ee6ba1cda47c050ec62ce27b1e ""
   (generated)
   "main.aux"
   "main.bcf"

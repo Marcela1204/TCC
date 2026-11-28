@@ -191,7 +191,7 @@
 	controle benigno e garantindo a preservação do \textit{recall} por cenário de ataque.
 }
 
-\keyword{Sistemas de Detecção de Intrusões, Machine Learning, Segurança da Informação, Análise de Dados, Redução de Dimensionalidade e Cybersegurança.}
+\keyword{Sistemas de Detecção de Intrusões, Machine Learning, Segurança da Informação, Análise de Dados, Redução de Dimensionalidade e Cibersegurança.}
 
 \end{@twocolumnfalse}
 
@@ -237,7 +237,7 @@ e mitigação de ameaças em redes \cite{emad2022intrusion}.
 Nesse sentido, o uso de técnicas de Aprendizado de Máquina tem se consolidado como uma 
 alternativa promissora \cite{Khraisat2019Survey}. Esses métodos permitem a identificação de padrões complexos 
 nos dados, possibilitando a detecção de comportamentos anômalos sem depender 
-exclusivamente de regras pré-definidas. No entanto, a eficácia desses modelos 
+exclusivamente de regras predefinidas. No entanto, a eficácia desses modelos 
 depende diretamente da qualidade dos dados utilizados, da seleção adequada de 
 atributos e da capacidade de lidar com a alta dimensionalidade das bases. Assim, 
 compreender a influência dessas variáveis torna-se essencial para o 
@@ -246,13 +246,13 @@ desenvolvimento de soluções mais eficientes.
 Dessa forma, este trabalho tem como objetivo geral projetar, implementar e avaliar 
 um Sistema de Detecção de Intrusão em Redes (NIDS) baseado em Aprendizado de Máquina, 
 evoluindo de um estudo exploratório experimental em lote (MVP1) para uma arquitetura 
-operacional conteinerizada em tempo real, apta a monitorar o tráfego continuo e 
+operacional conteinerizada em tempo real, apta a monitorar o tráfego contínuo e 
 dotada de mecanismos de defesa contra o envenenamento de modelos (MVP2). Para 
 alcançar o objetivo geral, definem-se os seguintes objetivos específicos:
 
 \begin{itemize}
     \item Construir e implantar a infraestrutura de monitoramento em tempo real (MVP2): estruturar uma arquitetura conteinerizada via \textit{Docker Compose} em ambiente virtualizado Proxmox, configurando a interface da máquina virtual em modo promíscuo e a ponte virtual (\textit{bridge}) com tempo de envelhecimento (\textit{ageing time}) ajustado para zero, garantindo a captura não destrutiva e a análise integral do tráfego em trânsito.
-    \item Implementar a arquitetura de classificação em dois estágios encadeados: desenvolver o Estágio 1 empregando o algoritmo não supervisionado \textit{Isolation Forest} para filtragem de anomalias em tempo real — acompanhado por uma árvore de decisão substituta \textit{Decision Tree} surrogate para a geração de regras explicativas de alerta — e o Estágio 2 empregando um SVM Linear supervisionado para a classificação detalhada de ameaças conhecidas a partir de vereditos do analista \textit{active learning}.
+    \item Implementar a arquitetura de classificação em dois estágios encadeados: desenvolver o Estágio 1 empregando o algoritmo não supervisionado \textit{Isolation Forest} para filtragem de anomalias em tempo real — acompanhado por uma árvore de decisão substituta (\textit{Decision Tree surrogate}) para a geração de regras explicativas de alerta — e o Estágio 2 empregando um SVM Linear supervisionado para a classificação detalhada de ameaças conhecidas a partir de vereditos do analista (\textit{active learning}).
     \item Estabelecer mecanismos de resiliência ao envenenamento de modelos (\textit{model poisoning}): estruturar um ciclo de vida de treinamento sustentado por um \textit{data pool} curado, aplicando regras operacionais de quarentena de 7 dias, recência temporal com meia-vida de 14 dias e descarte automatizado de janelas identificadas como contaminadas.
 	\item Validar a performance e a segurança da esteira de promoção: submeter os modelos candidatos ao teste automatizado frente a um conjunto \textit{benchmark} rotulado (\textit{Golden Set}), utilizando um portão de validação (\textit{validation gate}) que exige a preservação do \textit{recall} por cenário de ataque e impõe o limite de taxa de falsos positivos (FPR $\leq 2\%$) no controle benigno para a efetivação da promoção em produção.
 \end{itemize}
@@ -350,8 +350,8 @@ que comprometem sua eficácia. Sistemas baseados em assinatura, por exemplo,
 são incapazes de identificar ataques desconhecidos, como os de $Zero-Day$, 
 enquanto sistemas baseados em anomalias podem gerar altas taxas de falsos 
 positivos ao interpretar comportamentos legítimos como ameaças \cite{Kazi2019network}. Além disso, 
-muitos $IDS$ enfrentam desafios relacionados ao alto custo computacional, 
-datasets mais modernos e à dificuldade de operar em tempo real em ambientes 
+muitos $IDS$ enfrentam desafios relacionados ao alto custo computacional, à escassez de 
+\textit{datasets} mais modernos e à dificuldade de operar em tempo real em ambientes 
 com grande volume de tráfego. Essas limitações evidenciam que, embora 
 essenciais, os $IDS$ tradicionais ainda não são totalmente suficientes para 
 lidar com a complexidade das ameaças modernas \cite{emad2022intrusion} \cite{patrick2022study}. Dessa forma, torna-se 
@@ -436,7 +436,7 @@ Quanto ao pré-processamento, Vanin et al. \cite{patrick2022study} destacam o al
 do KDDCup99 (41) e do CICIDS2017 (80) e a necessidade de técnicas como o PCA. Thakkar e Lohiya \cite{Thakkar2021Survey} 
 mostram que reduzir para 5 a 20 atributos relevantes melhora a eficiência dos algoritmos. 
 Iglesias e Zseby \cite{felix2014analysis} reduzem de 41 para 16 atributos sem perda de acurácia, e Othman et al. \cite{Othman2018Intrusion} 
-selecionam 17 atributos por quiquadrado e obtêm AUROC de 99,55\%. Abdallah et al. \cite{emad2022intrusion} reforçam que 
+selecionam 17 atributos por qui-quadrado e obtêm AUROC de 99,55\%. Abdallah et al. \cite{emad2022intrusion} reforçam que 
 conjuntos de 10 a 19 atributos são comuns em abordagens eficientes. 
 
 \subsection{Isolation Forest}
@@ -449,7 +449,7 @@ s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}},
 em que E[h(x)] é a profundidade média de isolamento de x nas árvores e c(n) é a profundidade média 
 de uma busca malsucedida em árvore binária, usada como normalização. Escores próximos de 1 indicam 
 anomalia. O parâmetro contamination define a fração de amostras de treino marcadas como anômalas e, 
-portanto, o limiar de decisão. Uma consequência estrutural explorada na Seção IV, é que um conjunto 
+portanto, o limiar de decisão. Uma consequência estrutural explorada na Seção IV é que um conjunto 
 volumoso e homogêneo de amostras de ataque deixa de ser raro e passa a ser difícil de isolar.
 
 \subsection{Máquinas de Vetores de Suporte}
@@ -459,7 +459,7 @@ a classe predita e o módulo dá a confiança. Essa propriedade é usada no Est�
 fila de revisão do analista. Por ser supervisionada, a SVM só reconhece formas de ataque que já viu 
 rotuladas.
 
-\subsection{Envenamento de Modelos e Aprendizado Ativo}
+\subsection{Envenenamento de Modelos e Aprendizado Ativo}
 Ataques de envenenamento (\textit{poisoning}) manipulam os dados de treino para degradar ou desviar um modelo \cite{Battista2012Poisoning}. 
 Em um IDS que se retreina sobre o tráfego observado, o atacante não precisa injetar dados artificialmente: 
 basta que sua própria atividade, mantida em volume baixo e regular, entre no conjunto de treino e passe a 
@@ -511,7 +511,7 @@ experimental e busca comparar o desempenho de diferentes algoritmos de
 classificação a partir da utilização de técnicas de redução e seleção de atributos. O sistema é desenvolvido em $python$ e implementado em $Docker$.
 O fluxo metodológico foi dividido em cinco etapas principais: seleção das bases de 
 dados, processamento dos dados, aplicação de técnicas de redução de dimensionalidade, 
-treinamento dos algoritmos e avaliação de desempenho. seguido pela implementação do MVP2 em um pipeline de dois algorítimos que utilizam $Isolation Forest$ + $Decision Tree$ (estágio 1) e $SVM$ linear (estágio 2) \ref{fig:fases}\\
+treinamento dos algoritmos e avaliação de desempenho, seguidas pela implementação do MVP2 em um \textit{pipeline} de dois algoritmos, que utiliza $Isolation Forest$ + $Decision Tree$ (estágio 1) e $SVM$ linear (estágio 2) (Figura \ref{fig:fases}).\\
 Todo o código foi estruturado em $python$ utilizando as bibliotecas do \textit{scikit-learn} \cite{scikit2026learn}, $Pandas$ e $scapy$/$nfstream$ para a leitura de pacotes em disco, e conteinerizado em $Docker$ \cite{Merkel2014Docker}.
 
 \begin{figure}[H]
@@ -534,7 +534,7 @@ de ataques (46,54\%), possibilitando a aplicação de técnicas de classificaç�
 supervisionada.
 
 Os dados foram obtidos por meio da plataforma \textit{Kaggle}\footnote{Disponível em: \url{https://www.kaggle.com/datasets/hassan06/nslkdd}}, utilizando a biblioteca 
-\textit{KaggleHub}. Os métodos e técnicas testadas estão disponíveis em \cite{scikit2026learn}, pois foram utilizadas na implementação 
+\textit{KaggleHub}. Os métodos e técnicas testados estão disponíveis em \cite{scikit2026learn}, pois foram utilizados na implementação 
 das técnicas de aprendizado de máquina, incluindo codificação de atributos categóricos, 
 padronização dos dados, aplicação do $PCA$, divisão dos conjuntos de treinamento e 
 teste, treinamento dos algoritmos e validação dos modelos. Essas ferramentas foram 
@@ -581,8 +581,8 @@ foram reorganizados em categorias mais abrangentes, sendo elas \cite{Belavagi201
 	\item \textbf{Normal:} Tráfego legítimo e sem atividades maliciosas.
 	\item \textbf{DoS (Denial of Service):} Ataques que visam sobrecarregar os recursos do sistema, tornando-o indisponível para usuários legítimos.
 	\item \textbf{Probe:} Ataques de sondagem que buscam coletar informações sobre o sistema ou rede, identificando vulnerabilidades.
-	\item \textbf{R2L (Remote to Local):} Ataques onde o invasor tenta obter acesso local a partir de uma máquina remota, explorando falhas de autenticação.
-	\item \textbf{U2R (User to Root):} Ataques onde o invasor já possui acesso local e busca elevar seus privilégios para obter controle total do sistema.
+	\item \textbf{R2L (Remote to Local):} Ataques nos quais o invasor tenta obter acesso local a partir de uma máquina remota, explorando falhas de autenticação.
+	\item \textbf{U2R (User to Root):} Ataques nos quais o invasor já possui acesso local e busca elevar seus privilégios para obter controle total do sistema.
 \end{itemize}
 Esse agrupamento teve como objetivo simplificar o processo de classificação, 
 reduzir a complexidade do problema e melhorar a interpretação dos resultados 
@@ -634,7 +634,7 @@ melhoria do desempenho computacional dos algoritmos utilizados posteriormente
 no treinamento e avaliação dos modelos.
 
 \subsubsection{Treinamento dos Algoritmos}
-Nessa seção, foi realizada a etapa de treinamento dos algoritmos de aprendizado 
+Nesta seção, é descrita a etapa de treinamento dos algoritmos de aprendizado 
 de máquina supervisionado. Essa fase teve como principal objetivo construir 
 modelos capazes de identificar padrões presentes nos registros da base $NSL-KDD$ 
 e realizar a classificação do tráfego de rede entre conexões normais e 
@@ -772,16 +772,16 @@ redução de dimensionalidade no desempenho e no custo computacional dos algorit
 permitindo identificar a abordagem mais eficiente para classificação do tráfego 
 de rede e detecção de intrusões utilizando a base $NSL-KDD$. 
 
-\subsection{MPV2}
+\subsection{MVP2}
 O MVP2 é um NIDS que observa uma cópia passiva do tráfego e classifica cada fluxo
 em uma cascata de dois modelos (Figura \ref{fig:arquitetura}). Os componentes de
 \textit{software} desenvolvidos são:
 \begin{itemize}
 	\item \textbf{netanomaly.py}: extração de atributos, treino do estágio 1 e métricas e rotulagem das bases.
-	\item \textbf{netanomaly\_live.py}: analisador em tempo real, que aplica o modelo congelado a jalenas de 10s.
+	\item \textbf{netanomaly\_live.py}: analisador em tempo real, que aplica o modelo congelado a janelas de 10~s.
 	\item \textbf{sink.py}: persistência, que grava janelas no \textit{pool} de treino e alertas no banco.
 	\item \textbf{lifecycle.py}: ciclo de vida do estágio 1 (\textit{pool}, candidato, portão, promoção, despejo, adoção).
-	\item \textbf{netclassify.py}: estágio 2 (veredito, treino, avaliação, promoção predição e fila de revisão).
+	\item \textbf{netclassify.py}: estágio 2 (veredito, treino, avaliação, promoção, predição e fila de revisão).
 	\item \textbf{migrations/}: esquema PostgreSQL/TimescaleDB, versionado por migração.
 \end{itemize}
 
@@ -789,15 +789,15 @@ em uma cascata de dois modelos (Figura \ref{fig:arquitetura}). Os componentes de
 \begin{figure}[H]
   \centering
   \resizebox{\textwidth}{!}{\input{arquitetura.tex}}
-  \caption{Arquitetura do MVP2: detecção em tempo real, ciclo de vida do modelo do Estágio 1. refinamento supervisionado do estágio 2.}
+  \caption{Arquitetura do MVP2: detecção em tempo real, ciclo de vida do modelo do Estágio 1 e refinamento supervisionado do Estágio 2.}
   \label{fig:arquitetura}
 \end{figure}
 \end{strip}
 
 \subsubsection{Ambiente da infraestrutura e conteinerização}
 
-Uma única imagem (\texttt{python:3.13-slim}) serve aos papéis de detector e treinador, garantindo a mesma versão de \textit{scikit-learn} em todos, necessário, pois o artefato \texttt{.joblib} é serializado por versão.
-Os containers rodam em \textit{userspace} as capacidades \texttt{cap\_net\_raw} e \texttt{cap\_net\_admin} são
+Uma única imagem (\texttt{python:3.13-slim}) serve aos papéis de detector e treinador, garantindo a mesma versão do \textit{scikit-learn} em ambos, o que é necessário porque o artefato \texttt{.joblib} é serializado por versão.
+Os contêineres rodam em \textit{userspace}; as capacidades \texttt{cap\_net\_raw} e \texttt{cap\_net\_admin} são
 atribuídas ao binário \texttt{tcpdump} como \textit{file capabilities}, de modo que um
 processo de UID 1000 abre o \textit{socket} de captura e os arquivos gravados no
 volume pertencem ao usuário do hospedeiro. A Tabela \ref{tab:servicos} resume os
@@ -834,7 +834,7 @@ percentil são guardados juntos, o primeiro para o Estágio 2 e o segundo para r
 analista;\\ (iv) não há chave estrangeira para a tabela de alertas, pois trata-se de uma
 \textit{hypertable} com retenção de 180 dias. Os parâmetros operacionais ficam em uma
 tabela editável com histórico de alterações por gatilho. Cada migração é
-aplicadas uma única vez por um controlador próprio; se houver falha, o treinador aborta, pois treinar contra um
+aplicada uma única vez por um controlador próprio; se houver falha, o treinador aborta, pois treinar contra um
 esquema incerto corromperia a análise.
 
 \textbf{Visualização.} Os painéis do Grafana leem diretamente o banco e cobrem o
@@ -847,7 +847,7 @@ próprio Grafana.
 \subsubsection{Mecanismos de captura e extração de fluxos de rede}
 
 \textbf{Captura.} Um contêiner só enxerga o tráfego que chega ao seu
-\textit{namespace} de rede. Por isso o \textit{macvlan} em modo \textit{bridge}. As opções válidas são o modo \textit{host}, em
+\textit{namespace} de rede. Por isso, o \textit{macvlan} em modo \textit{bridge} não é adequado. As opções válidas são o modo \textit{host}, em
 que o detector vê uma interface promíscua ligada à porta espelho (SPAN) da
 \textit{bridge}, e o \textit{macvlan passthru}, que entrega a placa inteira ao contêiner
 mantendo-o na rede interna do banco. O arranjo recomendado usa duas interfaces:
@@ -865,8 +865,8 @@ calculável diretamente dos cabeçalhos. Do $MVP1$ vieram a ordem de grandeza (1
 atributos) e a evidência de que volume, contagem e taxa de erro de conexão são os
 sinais mais discriminantes. Os pacotes são lidos em \textit{streaming}, com memória
 proporcional ao número de fluxos, e agregados em duas
-visões (Tabela \ref{tab:atributos}) por: fluxo, 5-tupla bidirecional, 
-\textit{host} e IP de origem, para capturar o leque de conexões (\textit{fan-out})
+visões (Tabela \ref{tab:atributos}): por fluxo (5-tupla bidirecional) e por 
+\textit{host} (IP de origem), esta última para capturar o leque de conexões (\textit{fan-out})
 típico de varreduras. A visão por fluxo foi a exercitada de ponta a ponta.
 
 \begin{table}[H]
@@ -895,7 +895,7 @@ Handshake   & \texttt{h\_syn\_ratio}, \texttt{h\_ack\_ratio}, \texttt{h\_rst\_ra
 
 \textbf{Duas cadências.} O analisador ao vivo trabalha em janelas de 10~s, que
 definem a latência do alerta. O \texttt{sink}, por sua vez, agrupa os fluxos em
-janelas de 840s (14min), que são a unidade de treino, quarentena e despejo.
+janelas de 840~s (14~min), que são a unidade de treino, quarentena e despejo.
 
 \subsubsection{Arquitetura de Aprendizado em Dois Estágios}
 A cascata combina um modelo não supervisionado e um supervisionado. O Estágio 1 não
@@ -921,7 +921,7 @@ calculado sobre a distribuição acumulada ponderada pelos pesos $w$. O limiar �
 janela corrente.
 
 Junto ao limiar, o artefato guarda uma grade de 1.001 quantis do \textit{score} de treino,
-e o percentil de cada fluxo é calculado contra essa grade, o “1\% mais anômalo” é tráfego normal.
+e o percentil de cada fluxo é calculado contra essa grade, e não contra a própria janela, na qual o “1\% mais anômalo” pode ser apenas tráfego normal.
 Contra a grade do treino, uma janela tranquila não gera alerta, e o percentil fica
 disponível imediatamente.
 
@@ -929,7 +929,7 @@ Para a explicabilidade, uma \texttt{DecisionTreeClassifier} de profundidade 4 é
 treinada sobre os atributos não escalados, tendo como alvo o rótulo atribuído
 pelo próprio \textit{Isolation Forest} (Figura \ref{fig:arvore}). A regra do caminho
 percorrido por cada alerta (por exemplo, \texttt{n\_bytes <= 143452 e bytes\_per\_sec > 3273625 e ack\_ratio <= 0,932})
-é exibida ao analista em unidades reconhecíveis (Figura \ref{fig:janela_analista}.
+é exibida ao analista em unidades reconhecíveis (Figura \ref{fig:janela_analista}).
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{../../notebooks/figuras/B2_arvore.png}
@@ -978,8 +978,7 @@ que pontos de janelas diferentes sejam comparáveis.
 \textit{Isolation Forest} aprende como normal a massa dos dados que recebe; se a janela
 contém ataque, ele passa a ser normal e deixa de ser marcado. Isso é
 explorável de forma gradual: um canal de comando e controle (C2) com batida de 6~h
-é absorvido um pouco mais a cada retreino, sem que o atacante precise evadir nada
-. O que o dado recente compra de fato é redução de falso
+é absorvido um pouco mais a cada retreino, sem que o atacante precise evadir nada. O que o dado recente compra de fato é redução de falso
 positivo (servidor novo, mudança de horário de \textit{backup}). Por isso o treino
 ocorre sobre um \textit{pool} curado (Figura \ref{fig:ciclo}):
 
@@ -997,7 +996,7 @@ ocorre sobre um \textit{pool} curado (Figura \ref{fig:ciclo}):
   a consulta \texttt{v\_models\_contaminados} lista os modelos que as absorveram e um
   novo candidato é treinado sem elas.
   \item \textbf{Homogeneidade:} janelas com contratos de atributos diferentes não
-  são misturadas, pois geraria um modelo cujo vetor de entrada não existe.
+  são misturadas, pois isso geraria um modelo cujo vetor de entrada não existe.
 \end{itemize}
 \begin{figure}[H]
   \centering
@@ -1010,8 +1009,7 @@ ocorre sobre um \textit{pool} curado (Figura \ref{fig:ciclo}):
 capturas rotuladas, organizado por cenário (Tabela \ref{tab:cenarios}), contra o
 qual todo candidato é avaliado por captura, por cenário e no agregado. As capturas
 podem ser registradas manualmente, a partir de testes de intrusão feitos pelo
-próprio operador, ou derivadas do cronograma oficial de ataques do CIC-IDS-2017
-. Cada cenário tem um piso absoluto de \textit{recall} por estágio. Os pisos são definidos por estágio porque o
+próprio operador, ou derivadas do cronograma oficial de ataques do CIC-IDS-2017. Cada cenário tem um piso absoluto de \textit{recall} por estágio. Os pisos são definidos por estágio porque o
 \textit{Isolation Forest} é estruturalmente cego a ataques volumosos e homogêneos. 
 O Estágio 1 é cobrado de varredura e falso positivo, e
 os ataques densos são cobrados do Estágio 2.
@@ -1043,7 +1041,7 @@ reais do CIC-IDS-2017 medem detecção. Um gerador sintético
 (\texttt{scripts/gerar\_sintetico.py}) produz \textit{pools} e capturas de varredura,
 beacon e tráfego normal com distribuições controladas; os números obtidos com ele
 medem o mecanismo (portão, quarentena, despejo). Os experimentos de envenenamento usam 5 sementes, com o gerador
-re-semeado antes de cada \textit{pool}, porque seu estado compartilhado faria a
+ressemeado antes de cada \textit{pool}, porque seu estado compartilhado faria a
 composição do \textit{pool} depender da ordem das chamadas.
 %NOTE: não tenho certeza se devemos manter o paragrafo de envenenamento a cima
 
@@ -1062,11 +1060,11 @@ isolado:
   \item exceder 2\% de falso positivo no controle benigno.
 \end{enumerate}
 
-O terceiro critério impede que um candidato, que alerta em tudo, passe
+O terceiro critério impede que um candidato que alerta em tudo passe
 com \textit{recall} 1,00 em todos os cenários. A avaliação é por cenário, e não
 agregada, porque o envenenamento lento aparece como a queda de um cenário
 específico, que a média esconde. A promoção é manual porque um portão que se
-auto-aprova vale apenas o que vale a cobertura do \textit{golden set}: com poucos
+autoaprova vale apenas o que vale a cobertura do \textit{golden set}: com poucos
 cenários, daria aparência de verificação ao que não foi verificado. Ao promover, o modelo anterior e as árvores que o descreviam são
 aposentados e o artefato é trocado por \texttt{rename()} atômico de um \textit{symlink},
 que o detector recarrega sem reinício. O Estágio 2 segue o mesmo ciclo
@@ -1332,7 +1330,7 @@ pontos \textbf{raros}, de modo que um ataque volumoso e homogêneo parece normal
 detector, e parece mais normal quanto mais se repete. O histórico de candidatos
 confirma isso: todos os 20 candidatos treinados com $c = 0{,}01$ ao longo do
 projeto tiveram \textit{recall} de 0,000, e subir o \textit{contamination} para
-0,03 elevou o \textit{recall} para apenas 0,003, com FPR entre 3,7\% e 5,5\%. O que justifica a existência de um segundo
+0,03 elevou o \textit{recall} para apenas 0,003, com FPR entre 3,7\% e 5,5\%. Isso justifica a existência de um segundo
 estágio supervisionado.
 
 A árvore \textit{surrogate} (Figura \ref{fig:arvore}) reproduz as decisões do
@@ -1340,7 +1338,7 @@ A árvore \textit{surrogate} (Figura \ref{fig:arvore}) reproduz as decisões do
 30\%, 60.000 fluxos). Ela recupera 75,2\% dos alertas do $IF$ e gera apenas 9 alertas
 que o $IF$ não geraria (Figura \ref{fig:fidelidade}). As regras exibidas ao analista
 explicam, portanto, a maior parte das decisões do detector, sobretudo por meio de
-\texttt{n\_bytes}, \texttt{bytes\_per\_sec} e \texttt{syn\_no\_ack} (Figura \ref{fig:janela_analista})
+\texttt{n\_bytes}, \texttt{bytes\_per\_sec} e \texttt{syn\_no\_ack} (Figura \ref{fig:janela_analista}).
 
 \begin{figure}[H]
 	\centering
@@ -1670,7 +1668,7 @@ Título & Citações & Autor & Ano & Tipo & HIDS/NIDS & Sig. & Técnica & Técni
 
 \cite{Merkel2014Docker} & 7419 & Merkel \& Dirk & 2014 & Visão geral / Estudo técnico & Não se aplica & Não se aplica & Não se aplica & Não se aplica & Não se aplica & Não se aplica \\
 
-\cite{Tony2008Isolation} & 13632 & F. T. Liu \& K. M. Ting \& Z.-H. Zhou, & 2008 & Proposta / Pesquisa experimental & Não se aplica & Anomalia & Não Supervisionada & Isolation Forest & Alta AUC e tempo de execução linear $O(n)$, superando LOF, ORCA e Random Forest em eficiência e escalabilidade & 12 bases públicas (UCI e dados sintéticos), incluindo KDDCup99 (http, smtp, forestcover, shuttle, breastw, etc.) \\
+\cite{Tony2008Isolation} & 13632 & F. T. Liu \& K. M. Ting \& Z.-H. Zhou & 2008 & Proposta / Pesquisa experimental & Não se aplica & Anomalia & Não Supervisionada & Isolation Forest & Alta AUC e tempo de execução linear $O(n)$, superando LOF, ORCA e Random Forest em eficiência e escalabilidade & 12 bases públicas (UCI e dados sintéticos), incluindo KDDCup99 (http, smtp, forestcover, shuttle, breastw, etc.) \\
 
 \cite{Corinna1995Support} & 90227 & Cortes \& Vapnik & 1995 & Proposta / Pesquisa teórica e experimental & Não se aplica & Não se aplica & Supervisionada & SVM e Kernel Trick & Taxas de erro altamente competitivas frente a redes neurais e classificadores da época, com forte generalização & USPS e NIST (reconhecimento óptico de dígitos manuscritos) \\
 
@@ -1684,6 +1682,7 @@ Título & Citações & Autor & Ano & Tipo & HIDS/NIDS & Sig. & Técnica & Técni
 \end{adjustbox}
 
 \caption{Revisão dos trabalhos utilizados como referência para o desenvolvimento do trabalho.}
+\label{tab:trabalhos}
 \end{table*}
 
 \end{document}

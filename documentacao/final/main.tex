@@ -1536,14 +1536,32 @@ do modem da varredura. A Tabela \ref{tab:casos} resume os dois cenários.
 \end{table}
 
 \section{Conclusão}
-Este trabalho apresentou uma análise exploratória e experimental de técnicas de \textit{Machine Learning} aplicadas a Sistemas de Detecção de Intrusões em Redes ($NIDS$), utilizando como referência o conjunto de dados $NSL-KDD$. Diante do desafio imposto pelo crescimento expressivo do tráfego de rede e pela sofisticação das ameaças cibernéticas contemporâneas, a pesquisa atingiu seus objetivos gerais ao mapear a eficácia de tratamentos computacionais e algorítmicos voltados à segurança da informação.
+Este trabalho apresentou o desenvolvimento e a avaliação de um Sistema de Detecção de Intrusão em 
+Redes (NIDS) baseado em Aprendizado de Máquina, superando a limitação dos IDSs tradicionais 
+baseados em assinatura frente a ameaças inéditas (Zero-Day). Na fase exploratória inicial (MVP1), 
+os experimentos no conjunto de dados NSL-KDD comprovaram a eficácia do pré-processamento com 
+redução de dimensionalidade por Análise de Componentes Principais (PCA) e matriz de correlação de 
+Pearson, na qual o algoritmo Decision Tree destacou-se com 99,7\% de acurácia, tempo de 
+treinamento de 0,8541 s e tempo de teste de apenas 0,0035 s.
 
-As etapas metodológicas executadas evidenciaram que o pré-processamento rigoroso — envolvendo desde a conversão de atributos categóricos via \textit{Label Encoding} até o agrupamento de ataques em macrocategorias — constitui um pilar fundamental para garantir a estabilidade e a interpretabilidade dos classificadores. Além disso, a aplicação combinada da Análise de Componentes Principais ($PCA$) e a seleção de características via $Decision Tree$ comprovaram que a redução de dimensionalidade é viável e necessária, mitigando o alto custo computacional sem comprometer a acurácia global da detecção. Os experimentos demonstraram, em alinhamento com a literatura estudada, que conjuntos reduzidos de atributos altamente discriminantes são capazes de otimizar a latência operacional de sistemas preditivos.
+Evoluindo para a arquitetura operacional em tempo real (MVP2), estruturou-se uma infraestrutura 
+containerizada via Docker Compose em ambiente virtualizado Proxmox, configurada com interface em 
+modo promíscuo e bridge com ageing time zero para captura e espelhamento integral do tráfego. 
+O sistema opera em dois estágios encadeados: o Isolation Forest (não supervisionado) atua na 
+filtragem contínua de anomalias acompanhado por uma Decision Tree surrogate para explicabilidade 
+de regras, enquanto o SVM Linear (supervisionado) realiza a classificação detalhada de ameaças 
+integrando um ciclo de aprendizado ativo (active learning). A resiliência contra envenenamento de 
+modelos (model poisoning) é assegurada por um pool curado (quarentena de 7 dias, recência de 
+14 dias e despejo de janelas contaminadas), cuja promoção automatizada no Golden Set exige o teto 
+de falsos positivos FPR $\leq 2\%$ no controle benigno e a preservação do recall por cenário de ataque.
 
-Por fim, os resultados obtidos demonstram o potencial da utilização de técnicas de \textit{Machine Learning} aplicadas à detecção de intrusões, especialmente quando associadas a estratégias adequadas de seleção e redução de atributos. Como trabalhos futuros, pretende-se realizar a implementação de melhorias no modelo selecionado, visando ampliar sua capacidade de generalização, eficiência e robustez frente a diferentes cenários de ataques. Além disso, busca-se aplicar as técnicas desenvolvidas na construção de um protótipo funcional de Sistema de Detecção de Intrusões em tempo real, permitindo validar, em um ambiente mais próximo do real, a viabilidade prática, o desempenho operacional e a capacidade de resposta da solução proposta diante de tráfegos e ameaças reais de rede.
-
-% Como limitações identificadas no estágio atual do projeto, destaca-se o desbalanceamento intrínseco das classes minoritárias de ataques (como U2R e R2L) presente na base histórica utilizada, um fator que exige técnicas avançadas de reamostragem para não enviesar os modelos de aprendizado supervisionado. 
-
+Como trabalhos futuros, propõe-se a automação do portão de validação do Estágio 2 frente a 
+vereditos retidos, a otimização da troca atômica de modelos promovidos sem a necessidade de 
+reiniciar o container detector e a evolução do motor de detecção para bloqueio ativo em um 
+Sistema de Prevenção de Intrusão (IPS). Em síntese, a pesquisa comprovou a viabilidade prática 
+de uma solução híbrida e contínua em tempo real, aliando elevada precisão classificatória, 
+explicabilidade operacional e governança automatizada contra a degradação de modelos em ambientes 
+de rede.
 \subsection{Cronograma}
 
 \begin{enumerate}
@@ -1560,6 +1578,7 @@ Por fim, os resultados obtidos demonstram o potencial da utilização de técnic
 \footnotesize
 \renewcommand{\arraystretch}{0.9}
 \setlength{\tabcolsep}{2pt}
+
 
 \begin{tabular}{|p{2.5cm}|*{12}{c|}}
 \hline

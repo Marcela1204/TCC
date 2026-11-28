@@ -22,29 +22,15 @@
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{matrix, positioning, arrows.meta}
+\usepackage{cuted}
+\usetikzlibrary{matrix, positioning, arrows.meta, chains, shapes.geometric, calc, fit, backgrounds}
 \usepackage{listings}
 \usepackage{adjustbox}
 \usepackage{hyperref}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{multirow}
-\usepackage{tabularx}  
-\usepackage{float}
-\usepackage{cuted}
-\newfloat{equacao}{htbp}{loe}
-\floatname{equacao}{Equação}
-\DeclareCaptionLabelFormat{custom}{#1 #2.}
-
-\definecolor{azulfigura}{RGB}{0, 114, 187}
-\captionsetup[equacao]{
-    labelformat=custom,
-    labelsep=space,
-    labelfont={bf,color=azulfigura},
-    textfont={normalfont},
-    justification=justified,
-    singlelinecheck=false
-}
+\usepackage{tabularx}
 
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
@@ -205,7 +191,7 @@
 	controle benigno e garantindo a preservação do \textit{recall} por cenário de ataque.
 }
 
-\keyword{Sistemas de Detecção de Intrusões, Machine Learning, Segurança da Informação, Análise de Dados, Redução de Dimensionalidade e Cybersegurança.}
+\keyword{Sistemas de Detecção de Intrusões, Machine Learning, Segurança da Informação, Análise de Dados, Redução de Dimensionalidade e Cibersegurança.}
 
 \end{@twocolumnfalse}
 
@@ -251,7 +237,7 @@ e mitigação de ameaças em redes \cite{emad2022intrusion}.
 Nesse sentido, o uso de técnicas de Aprendizado de Máquina tem se consolidado como uma 
 alternativa promissora \cite{Khraisat2019Survey}. Esses métodos permitem a identificação de padrões complexos 
 nos dados, possibilitando a detecção de comportamentos anômalos sem depender 
-exclusivamente de regras pré-definidas. No entanto, a eficácia desses modelos 
+exclusivamente de regras predefinidas. No entanto, a eficácia desses modelos 
 depende diretamente da qualidade dos dados utilizados, da seleção adequada de 
 atributos e da capacidade de lidar com a alta dimensionalidade das bases. Assim, 
 compreender a influência dessas variáveis torna-se essencial para o 
@@ -260,13 +246,13 @@ desenvolvimento de soluções mais eficientes.
 Dessa forma, este trabalho tem como objetivo geral projetar, implementar e avaliar 
 um Sistema de Detecção de Intrusão em Redes (NIDS) baseado em Aprendizado de Máquina, 
 evoluindo de um estudo exploratório experimental em lote (MVP1) para uma arquitetura 
-operacional conteinerizada em tempo real, apta a monitorar o tráfego continuo e 
+operacional conteinerizada em tempo real, apta a monitorar o tráfego contínuo e 
 dotada de mecanismos de defesa contra o envenenamento de modelos (MVP2). Para 
 alcançar o objetivo geral, definem-se os seguintes objetivos específicos:
 
 \begin{itemize}
     \item Construir e implantar a infraestrutura de monitoramento em tempo real (MVP2): estruturar uma arquitetura conteinerizada via \textit{Docker Compose} em ambiente virtualizado Proxmox, configurando a interface da máquina virtual em modo promíscuo e a ponte virtual (\textit{bridge}) com tempo de envelhecimento (\textit{ageing time}) ajustado para zero, garantindo a captura não destrutiva e a análise integral do tráfego em trânsito.
-    \item Implementar a arquitetura de classificação em dois estágios encadeados: desenvolver o Estágio 1 empregando o algoritmo não supervisionado \textit{Isolation Forest} para filtragem de anomalias em tempo real — acompanhado por uma árvore de decisão substituta \textit{Decision Tree} surrogate para a geração de regras explicativas de alerta — e o Estágio 2 empregando um SVM Linear supervisionado para a classificação detalhada de ameaças conhecidas a partir de vereditos do analista \textit{active learning}.
+    \item Implementar a arquitetura de classificação em dois estágios encadeados: desenvolver o Estágio 1 empregando o algoritmo não supervisionado \textit{Isolation Forest} para filtragem de anomalias em tempo real — acompanhado por uma árvore de decisão substituta (\textit{Decision Tree surrogate}) para a geração de regras explicativas de alerta — e o Estágio 2 empregando um SVM Linear supervisionado para a classificação detalhada de ameaças conhecidas a partir de vereditos do analista (\textit{active learning}).
     \item Estabelecer mecanismos de resiliência ao envenenamento de modelos (\textit{model poisoning}): estruturar um ciclo de vida de treinamento sustentado por um \textit{data pool} curado, aplicando regras operacionais de quarentena de 7 dias, recência temporal com meia-vida de 14 dias e descarte automatizado de janelas identificadas como contaminadas.
 	\item Validar a performance e a segurança da esteira de promoção: submeter os modelos candidatos ao teste automatizado frente a um conjunto \textit{benchmark} rotulado (\textit{Golden Set}), utilizando um portão de validação (\textit{validation gate}) que exige a preservação do \textit{recall} por cenário de ataque e impõe o limite de taxa de falsos positivos (FPR $\leq 2\%$) no controle benigno para a efetivação da promoção em produção.
 \end{itemize}
@@ -281,6 +267,8 @@ desempenhos em lote e contínuo. Por fim, o Capítulo 5 sintetiza as Conclusões
 indica diretrizes para trabalhos futuros.
 
 \section{Fundamentação Teórica}
+
+\subsection{Segurança da Informação e Ameaças em Redes de Computadores}
 A segurança da informação tornou-se um elemento central na sociedade 
 contemporânea devido à crescente dependência de sistemas digitais. Com a 
 consolidação da chamada “civilização cibernética” \cite{wasyhun2023cyber}, iniciada a partir da 
@@ -331,6 +319,7 @@ anos reforça a necessidade de abordagens mais avançadas de detecção. Dessa
 forma, a evolução das ameaças exige a adoção de soluções mais inteligentes e 
 adaptativas. 
 
+\subsection{Sistemas de Detecção de Intrusão}
 Nesse contexto, os Sistemas de Detecção de Intrusão ($IDS$) desempenham um papel 
 central na proteção de redes, sendo responsáveis por monitorar atividades e 
 identificar comportamentos suspeitos. Esses sistemas permitem a detecção 
@@ -361,13 +350,14 @@ que comprometem sua eficácia. Sistemas baseados em assinatura, por exemplo,
 são incapazes de identificar ataques desconhecidos, como os de $Zero-Day$, 
 enquanto sistemas baseados em anomalias podem gerar altas taxas de falsos 
 positivos ao interpretar comportamentos legítimos como ameaças \cite{Kazi2019network}. Além disso, 
-muitos $IDS$ enfrentam desafios relacionados ao alto custo computacional, 
-datasets mais modernos e à dificuldade de operar em tempo real em ambientes 
+muitos $IDS$ enfrentam desafios relacionados ao alto custo computacional, à escassez de 
+\textit{datasets} mais modernos e à dificuldade de operar em tempo real em ambientes 
 com grande volume de tráfego. Essas limitações evidenciam que, embora 
 essenciais, os $IDS$ tradicionais ainda não são totalmente suficientes para 
 lidar com a complexidade das ameaças modernas \cite{emad2022intrusion} \cite{patrick2022study}. Dessa forma, torna-se 
 necessário aprimorar continuamente esses sistemas. 
 
+\subsection{Aprendizado de Máquina em IDS}
 O uso de \textit{Machine Learning} ($ML$) tem se consolidado como uma abordagem fundamental 
 para aprimorar os Sistemas de Detecção de Intrusão ($IDS$), permitindo a 
 análise automatizada de grandes volumes de dados de rede. Diferentemente dos 
@@ -424,128 +414,82 @@ de acurácia na detecção de ataques. Esses resultados indicam que não existe
 uma abordagem única dominante, mas sim um conjunto de técnicas complementares 
 que podem ser utilizadas conforme o contexto da aplicação.	
 
-A aplicação de algoritmos supervisionados em ambientes modernos é analisada 
-por \cite{Saranya2020Performance}, que investigam o desempenho de diferentes 
-modelos em cenários como $IoT$ e $5G$. O estudo compara algoritmos como $CART$ e 
-\textit{Random Forest}, destacando que o uso de múltiplas árvores (\textit{ensemble}) resulta em 
-melhor desempenho. Os resultados mostram que o \textit{Random Forest} atingiu 99,65\% 
-de acurácia, superando o $CART$ isolado (98\%). Esse achado reforça a 
-importância de abordagens híbridas e ensembles para melhorar a robustez dos 
-modelos.
+\subsection{Trabalhos Relacionados}
+Liao et al.\cite{Liao2013Intrusion} revisam técnicas de IDS baseadas em Bayes, teoria dos jogos 
+e mineração de dados, e mostram que árvores de decisão e SVM apresentam altas 
+taxas de acurácia, sem uma abordagem dominante. Saranya et al. \cite{Saranya2020Performance} comparam 
+algoritmos em cenários IoT e 5G e obtêm 99,65\% de acurácia com Random Forest, 
+contra 98\% do CART isolado. Khraisat et al. \cite{Khraisat2019Hybrid} combinam C5.0 e One-Class SVM 
+em um modelo híbrido, com 83,24\% de acurácia no NSL-KDD e 97,04\% no ADFA, mostrando 
+que a combinação entre detecção por assinatura e por anomalia supera as limitações 
+individuais — ideia próxima da cascata adotada no MVP2.
 
-A integração de diferentes algoritmos também é explorada por 
-\cite{Khraisat2019Hybrid}, que propõem um modelo híbrido combinando C5.0 e 
-\textit{$One-Class SVM$}. O estudo utiliza todos os atributos do $NSL-KDD$ para treinamento 
-e demonstra que a combinação entre detecção de assinatura e anomalia melhora a 
-capacidade do sistema. Os resultados mostram acurácia de 83,24\% no $NSL-KDD$ e 
-97,04\% no dataset $ADFA$. Esses resultados evidenciam que a combinação de 
-algoritmos pode superar limitações individuais de cada abordagem.
+A interpretabilidade das árvores de decisão é destacada por Azam et al. \cite{zehedi2023comparative}, em que o CART alcançou 
+97,36\% de sucesso. Depren et al. \cite{Depren2005Intelligent} combinam C4.5 com mapas auto-organizáveis (SOM) e atingem 
+99,84\% na detecção de uso indevido. Gao et al. \cite{Xianwei2019Adaptive} propõem o MultiTree, um ensemble de árvores CART 
+com votação majoritária que trata o desbalanceamento e alcança 85,2\% em cenários desafiadores. 
+Rathore et al. \cite{Rathore2016RealTime} usam C4.5 e REPTree em ambiente de Big Data com apenas 9 atributos e obtêm taxa de 
+verdadeiros positivos acima de 99,9\%. Abdulganiyu et al. \cite{Abdulganiyu2023Systematic} consolidam que algoritmos baseados em 
+árvores variam entre 85,2\% e 99,9\% de acurácia, conforme a preparação dos dados.
 
-A eficiência e interpretabilidade das árvores de decisão são destacadas no 
-estudo de \cite{zehedi2023comparative}, que propõe esse algoritmo como modelo central 
-para detecção de intrusão. O trabalho explora variações como $ID3$, $C4.5$ e $CART$, 
-enfatizando sua estrutura baseada em nós de decisão e ramos. Os resultados 
-mostram que o modelo $CART$ alcançou 97,36\% de sucesso em aplicações preditivas. 
-Esse desempenho, aliado à facilidade de interpretação, torna as árvores de 
-decisão altamente relevantes para sistemas que exigem transparência nas 
-decisões.
+Quanto ao pré-processamento, Vanin et al. \cite{patrick2022study} destacam o alto número de atributos 
+do KDDCup99 (41) e do CICIDS2017 (80) e a necessidade de técnicas como o PCA. Thakkar e Lohiya \cite{Thakkar2021Survey} 
+mostram que reduzir para 5 a 20 atributos relevantes melhora a eficiência dos algoritmos. 
+Iglesias e Zseby \cite{felix2014analysis} reduzem de 41 para 16 atributos sem perda de acurácia, e Othman et al. \cite{Othman2018Intrusion} 
+selecionam 17 atributos por qui-quadrado e obtêm AUROC de 99,55\%. Abdallah et al. \cite{emad2022intrusion} reforçam que 
+conjuntos de 10 a 19 atributos são comuns em abordagens eficientes. 
 
-A robustez das árvores de decisão em arquiteturas híbridas é demonstrada por 
-\cite{Depren2005Intelligent}, que combinam o algoritmo $C4.5$ com mapas auto-organizáveis 
-($SOM$). O uso de técnicas de poda (\textit{pruning}) é destacado como estratégia para 
-evitar o \textit{overfitting}. Os resultados mostram que o sistema alcançou 99,84\% de 
-precisão na detecção de ataques de uso indevido. Esse resultado evidencia que 
-árvores de decisão, quando bem ajustadas e combinadas com outras técnicas, 
-podem atingir níveis extremamente elevados de desempenho.
+\subsection{Isolation Forest}
+O Isolation Forest \cite{Tony2008Isolation} detecta anomalias isolando pontos em vez de modelar a densidade do normal. 
+Cada árvore particiona os dados com cortes aleatórios até isolar cada amostra; pontos raros e distantes 
+são isolados com poucos cortes. O \textit{score} de anomalia de uma amostra x em um conjunto de n amostras é 
+\begin{equation}
+s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}},
+\end{equation}
+em que E[h(x)] é a profundidade média de isolamento de x nas árvores e c(n) é a profundidade média 
+de uma busca malsucedida em árvore binária, usada como normalização. Escores próximos de 1 indicam 
+anomalia. O parâmetro contamination define a fração de amostras de treino marcadas como anômalas e, 
+portanto, o limiar de decisão. Uma consequência estrutural explorada na Seção IV é que um conjunto 
+volumoso e homogêneo de amostras de ataque deixa de ser raro e passa a ser difícil de isolar.
 
-A utilização de árvores em modelos \textit{ensemble} é aprofundada por \cite{Xianwei2019Adaptive}, que propõem o algoritmo $MultiTree$ baseado em múltiplas 
-árvores $CART$ e votação majoritária. O estudo também aborda o problema de 
-desbalanceamento de dados, comum em $IDS$. Os resultados mostram que o modelo 
-atingiu 85,2\% de acurácia em cenários desafiadores, superando abordagens 
-isoladas. Esse achado reforça que múltiplas árvores aumentam a capacidade de 
-generalização dos modelos.
+\subsection{Máquinas de Vetores de Suporte}
+A SVM \cite{Corinna1995Support} procura o hiperplano $f(x) = w^\top x + b$ de máxima margem entre duas classes. Na versão 
+linear, o valor de f(x) é uma distância com sinal ao hiperplano (a menos do fator $\|w\|$): o sinal dá 
+a classe predita e o módulo dá a confiança. Essa propriedade é usada no Estágio 2 para ordenar a 
+fila de revisão do analista. Por ser supervisionada, a SVM só reconhece formas de ataque que já viu 
+rotuladas.
 
-A aplicabilidade das árvores de decisão em cenários de alta performance é 
-evidenciada por \cite{Rathore2016RealTime}, que utilizam algoritmos como $C4.5$ e 
-$REPTree$ em ambientes de \textit{Big Data}. Os resultados mostram taxas de verdadeiros 
-positivos superiores a 99,9\%, indicando alta eficiência na detecção de 
-intrusões em tempo real. Esse resultado demonstra que árvores de decisão são 
-adequadas para sistemas que exigem rapidez e precisão simultaneamente.
+\subsection{Envenenamento de Modelos e Aprendizado Ativo}
+Ataques de envenenamento (\textit{poisoning}) manipulam os dados de treino para degradar ou desviar um modelo \cite{Battista2012Poisoning}. 
+Em um IDS que se retreina sobre o tráfego observado, o atacante não precisa injetar dados artificialmente: 
+basta que sua própria atividade, mantida em volume baixo e regular, entre no conjunto de treino e passe a 
+ser aprendida como normal. 
+O aprendizado ativo (\textit{active learning}) \cite{Settles2009Active} reduz o custo de rotulagem escolhendo 
+quais amostras submeter ao especialista. A estratégia por incerteza prioriza as amostras mais próximas da 
+fronteira de decisão, nas quais um rótulo humano mais altera o modelo. 
 
-Por fim, \cite{Abdulganiyu2023Systematic} consolidam, em sua revisão sistemática, 
-que algoritmos baseados em árvores apresentam acurácia variando entre 85,2\% 
-e 99,9\%, dependendo do contexto e da preparação dos dados. Esses resultados 
-reforçam que as árvores de decisão são uma das abordagens mais consistentes e 
-versáteis dentro da área de detecção de intrusão, especialmente quando 
-combinadas com técnicas de pré-processamento e seleção de atributos.
+\subsection{NSL-KDD e CIC-IDS2017}
+A adoção do conjunto de dados NSL-KDD é fundamental para garantir a padronização dos testes e a comparabilidade científica 
+do modelo de detecção de intrusões, evitando os vieses estatísticos inerentes às bases legadas. Conforme detalhado no 
+artigo de revisão de Thakkar e Lohiya \cite{Thakkar2021Survey}, o NSL-KDD foi desenvolvido a partir do clássico KDD Cup '99 especificamente para 
+solucionar falhas estruturais graves, eliminando aproximadamente 78\% das instâncias duplicadas presentes no conjunto de 
+treinamento e 75\% no conjunto de testes. A remoção desse elevado volume de dados redundantes previne que os algoritmos 
+de Machine Learning fiquem tendenciosos em relação a padrões de tráfego normal frequentes, permitindo um aprendizado mais 
+justo sobre categorias de ataques raros e danosos, como \textit{User-to-Root} (U2R) e \textit{Remote-to-Local} (R2L)\cite{Thakkar2021Survey}.
 
-A relevância do pré-processamento e da redução de dimensionalidade em sistemas 
-de detecção de intrusão é evidenciada no estudo de \cite{patrick2022study}, que 
-revisa o estado da arte de $IDS$ baseados em inteligência artificial e 
-aprendizado de máquina. O trabalho analisa conjuntos de dados amplamente 
-utilizados, como KDDCup99 e CICIDS2017, destacando o elevado número de 
-atributos (41 e 80, respectivamente) e a necessidade de técnicas como $PCA$ 
-para reduzir essa dimensionalidade. Os resultados mostram que modelos que 
-utilizam essas estratégias, especialmente combinados com deep learning e 
-métodos de \textit{ensemble}, atingem acurácias entre 94,4\% e 99,24\%. Esses achados 
-indicam que o pré-processamento não é apenas uma etapa auxiliar, mas um fator 
-determinante para viabilizar o uso de modelos mais complexos em ambientes de 
-$IDS$.
-
-A importância da engenharia de atributos é aprofundada no estudo de 
-\cite{Thakkar2021Survey}, que investiga técnicas de seleção de atributos e 
-seu impacto no desempenho dos modelos. O trabalho analisa diferentes 
-abordagens, como filtros, \textit{wrappers} e métodos embutidos, demonstrando que a 
-redução de conjuntos de dados para 5 a 20 atributos relevantes pode melhorar 
-significativamente a eficiência dos algoritmos. Os resultados indicam que, 
-utilizando técnicas como ganho de informação e qui-quadrado, modelos baseados 
-em árvores de decisão podem alcançar até 95,5\% de precisão. Esse resultado 
-reforça que a escolha adequada de atributos reduz a complexidade do problema e 
-aumenta a capacidade discriminativa dos modelos.
-
-A eficiência da redução de atributos em cenários de alta demanda computacional 
-é destacada por \cite{felix2014analysis}, que propõem uma abordagem 
-multiestágio para seleção de características em detecção de anomalias. O 
-estudo reduz progressivamente o conjunto de atributos de 41 para 30 e 
-posteriormente para 16, utilizando técnicas de filtro e regressão \textit{$stepwise$}. Os 
-resultados mostram que a acurácia do modelo aumentou de 75,53\% para 78,68\% 
-após a primeira redução, mantendo-se praticamente estável mesmo com menos 
-atributos. Esses achados evidenciam que é possível reduzir significativamente 
-a dimensionalidade sem perda de desempenho, o que é especialmente relevante 
-para sistemas em tempo real.
-
-A relação entre seleção de atributos e desempenho em ambientes de Big Data é 
-abordada por \cite{Othman2018Intrusion}, que investigam modelos de detecção de 
-intrusão utilizando \textit{$Apache Spark$}. O estudo aplica o teste qui-quadrado para 
-selecionar 17 atributos mais relevantes a partir das 41 características do 
-KDD99. Os resultados mostram um $AUROC$ de 99,55\%, evidenciando alto poder 
-discriminativo mesmo com um conjunto reduzido de atributos. Esse resultado 
-demonstra que a redução de dimensionalidade é essencial não apenas para 
-eficiência computacional, mas também para manter ou até melhorar a qualidade 
-das previsões em ambientes distribuídos.
-
-A importância da seleção de atributos também é reforçada por 
-\cite{Rathore2016RealTime}, que investigam sistemas de detecção de intrusão em 
-ambientes de \textit{Big Data} de alta velocidade. O estudo identifica que apenas 9 
-atributos são suficientes para alcançar desempenho superior em classificação, 
-utilizando algoritmos como $C4.5$ e $REPTree$. Os resultados mostram taxas de 
-verdadeiros positivos superiores a 99,9\%, indicando que a redução agressiva 
-de atributos pode ser altamente eficaz quando bem direcionada. Esse achado é 
-particularmente relevante para aplicações em tempo real, onde a latência e o 
-custo computacional são fatores críticos.
-
-Além disso, \cite{emad2022intrusion} reforçam, em sua revisão sobre técnicas 
-supervisionadas para IDS, que a seleção de atributos é um dos fatores mais 
-críticos para o desempenho dos modelos. O estudo analisa múltiplos datasets e 
-demonstra que a redução para conjuntos de 10 a 19 atributos é comum em 
-abordagens eficientes. Os resultados indicam que modelos como \textit{$Random Forest$} 
-podem atingir até 99,9\% de acurácia quando combinados com estratégias 
-adequadas de pré-processamento. Esses achados consolidam a ideia de que a 
-qualidade dos dados é tão importante quanto a escolha do algoritmo.
+Por outro lado, a utilização da base de dados CIC-IDS2017 justifica-se pela imperiosa necessidade de validar o modelo proposto 
+perante um ambiente de tráfego de rede contemporâneo e altamente diversificado. De acordo com o estudo sistemático de 
+Abdulganiyu et al. \cite{Abdulganiyu2023Systematic} e o levantamento de Thakkar e Lohiya \cite{Thakkar2021Survey}, o dataset CIC-IDS2017, criado pelo \textit{Canadian Institute 
+for Cybersecurity}, disponibiliza 80 características extraídas de fluxos de rede \textit{pcap} e contempla uma vasta gama de 
+ameaças modernas, tais como \textit{DoS-Hulk}, \textit{Botnets}, \textit{Brute Force} (SSH/FTP), \textit{PortScan} e \textit{Heartbleed} \cite{Abdulganiyu2023Systematic} \cite{Thakkar2021Survey}. Enquanto datasets legados 
+falham em refletir os comportamentos do tráfego web atual, o CIC-IDS2017 fornece perfis realistas obtidos de uma topologia de rede 
+completa e interações com múltiplos sistemas operacionais e tráfego criptografado\cite{Abdulganiyu2023Systematic} \cite{Thakkar2021Survey}. 
 
 A fim de organizar e comparar os principais trabalhos\footnote{Arquivo disponível em: \url{https://1drv.ms/x/c/46f377637be54264/IQB7NxizkmLAS7_X22no62qJAZll5FV9_5Dt7G3kALLXvTY?e=ypAxe1}} relacionados à detecção 
-de intrusões e machine learning, foi elaborada a Tabela I encontrada na seção de Anexos contendo os 
+de intrusões e machine learning, foi elaborada a Tabela \ref{tab:trabalhos} encontrada na seção de Anexos contendo os 
 estudos mais relevantes identificados na literatura. 
+%VERIFICAR O NÚMERO DA TABELA PRA ANEXAR NESSA PARTE DEPOIS
+
 %A tabela apresenta 
 %critérios como tipo de abordagem, técnicas utilizadas e bases de dados 
 %empregadas, permitindo uma análise comparativa entre as propostas.
@@ -556,26 +500,29 @@ estudos mais relevantes identificados na literatura.
 
 \section{Metodologia}
 
-Este trabalho propõe uma abordagem voltada na avaliação do desempenho de algoritmos 
-de aprendizado de máquina supervisionado aplicados à detecção de intrusões em redes 
-de computadores. A metodologia adotada foi estruturada em etapas sequenciais, 
-contemplando desde a seleção das bases de dados até a avaliação dos algoritmos 
-utilizados, conforme ilustrado na Figura 1.
+% Este trabalho propõe uma abordagem voltada na avaliação do desempenho de algoritmos 
+% de aprendizado de máquina não supervisionados aplicados à detecção de intrusões em redes 
+% de computadores. A metodologia adotada foi estruturada em etapas sequenciais, 
+% contemplando desde a seleção das bases de dados até a avaliação dos algoritmos 
+% utilizados, conforme ilustrado na Figura \ref{fig:metodologia}.
 
-\begin{figure}[H]
-	\includegraphics[width=8.2cm,height=1.75cm]{./metodologia.jpg}
-	\caption{Metodologia do projeto}
-	\label{fig:metodologia}
-\end{figure}
-
-A pesquisa possui caráter aplicado, com abordagem quantitativa e objetivo 
-experimental, buscando comparar o desempenho de diferentes algoritmos de 
-classificação a partir da utilização de técnicas de redução e seleção de atributos. 
+A pesquisa possui caráter aplicado, com abordagem quantitativa, objetivo 
+experimental e busca comparar o desempenho de diferentes algoritmos de 
+classificação a partir da utilização de técnicas de redução e seleção de atributos. O sistema é desenvolvido em $python$ e implementado em $Docker$.
 O fluxo metodológico foi dividido em cinco etapas principais: seleção das bases de 
 dados, processamento dos dados, aplicação de técnicas de redução de dimensionalidade, 
-treinamento dos algoritmos e avaliação de desempenho.
+treinamento dos algoritmos e avaliação de desempenho, seguidas pela implementação do MVP2 em um \textit{pipeline} de dois algoritmos, que utiliza $Isolation Forest$ + $Decision Tree$ (estágio 1) e $SVM$ linear (estágio 2) (Figura \ref{fig:fases}).\\
+Todo o código foi estruturado em $python$ utilizando as bibliotecas do \textit{scikit-learn} \cite{scikit2026learn}, $Pandas$ e $scapy$/$nfstream$ para a leitura de pacotes em disco, e conteinerizado em $Docker$ \cite{Merkel2014Docker}.
 
-\subsection{Seleção das Bases de Dados}
+\begin{figure}[H]
+	\centering
+	\input{fases.tex}
+	\caption{Fases de estudo/implementação do projeto}
+	\label{fig:fases}
+\end{figure}
+
+\subsection{MVP1}
+\subsubsection{Seleção das Bases de Dados}
 A base de dados utilizada neste trabalho foi a $NSL-KDD$, uma versão aprimorada da 
 base KDD Cup 1999, desenvolvida com o objetivo de reduzir redundâncias e 
 inconsistências presentes no conjunto original. A escolha dessa base ocorreu devido 
@@ -587,14 +534,14 @@ de ataques (46,54\%), possibilitando a aplicação de técnicas de classificaç�
 supervisionada.
 
 Os dados foram obtidos por meio da plataforma \textit{Kaggle}\footnote{Disponível em: \url{https://www.kaggle.com/datasets/hassan06/nslkdd}}, utilizando a biblioteca 
-\textit{KaggleHub}. Os métodos e técnicas testadas estão disponíveis em \cite{scikit2026learn}, pois foram utilizadas na implementação 
+\textit{KaggleHub}. Os métodos e técnicas testados estão disponíveis em \cite{scikit2026learn}, pois foram utilizados na implementação 
 das técnicas de aprendizado de máquina, incluindo codificação de atributos categóricos, 
 padronização dos dados, aplicação do $PCA$, divisão dos conjuntos de treinamento e 
 teste, treinamento dos algoritmos e validação dos modelos. Essas ferramentas foram 
 fundamentais para o processamento dos dados e análise dos resultados obtidos ao 
 longo da pesquisa.
 
-\subsection{Processamento dos Dados}
+\subsubsection{Processamento dos Dados}
 Após o carregamento da base de dados $NSL-KDD$, foi realizada uma etapa de 
 pré-processamento com o objetivo de preparar os dados para aplicação dos 
 algoritmos de aprendizado de máquina. Inicialmente, foram definidos manualmente 
@@ -634,14 +581,14 @@ foram reorganizados em categorias mais abrangentes, sendo elas \cite{Belavagi201
 	\item \textbf{Normal:} Tráfego legítimo e sem atividades maliciosas.
 	\item \textbf{DoS (Denial of Service):} Ataques que visam sobrecarregar os recursos do sistema, tornando-o indisponível para usuários legítimos.
 	\item \textbf{Probe:} Ataques de sondagem que buscam coletar informações sobre o sistema ou rede, identificando vulnerabilidades.
-	\item \textbf{R2L (Remote to Local):} Ataques onde o invasor tenta obter acesso local a partir de uma máquina remota, explorando falhas de autenticação.
-	\item \textbf{U2R (User to Root):} Ataques onde o invasor já possui acesso local e busca elevar seus privilégios para obter controle total do sistema.
+	\item \textbf{R2L (Remote to Local):} Ataques nos quais o invasor tenta obter acesso local a partir de uma máquina remota, explorando falhas de autenticação.
+	\item \textbf{U2R (User to Root):} Ataques nos quais o invasor já possui acesso local e busca elevar seus privilégios para obter controle total do sistema.
 \end{itemize}
 Esse agrupamento teve como objetivo simplificar o processo de classificação, 
 reduzir a complexidade do problema e melhorar a interpretação dos resultados 
 obtidos pelos algoritmos de aprendizado de máquina.
 
-\subsection{Redução de Dimensionalidade}
+\subsubsection{Redução de Dimensionalidade}
 Após a etapa de pré-processamento dos dados, foi realizada uma análise exploratória 
 com o objetivo de compreender a estrutura da base $NSL-KDD$, identificar padrões 
 nos dados e verificar o comportamento das classes presentes no conjunto 
@@ -686,8 +633,8 @@ contribuiu para redução de redundâncias, simplificação do conjunto de dados
 melhoria do desempenho computacional dos algoritmos utilizados posteriormente 
 no treinamento e avaliação dos modelos.
 
-\subsection{Treinamento dos Algoritmos}
-Nessa seção, foi realizada a etapa de treinamento dos algoritmos de aprendizado 
+\subsubsection{Treinamento dos Algoritmos}
+Nesta seção, é descrita a etapa de treinamento dos algoritmos de aprendizado 
 de máquina supervisionado. Essa fase teve como principal objetivo construir 
 modelos capazes de identificar padrões presentes nos registros da base $NSL-KDD$ 
 e realizar a classificação do tráfego de rede entre conexões normais e 
@@ -698,8 +645,8 @@ variável alvo (\textit{target}). Os atributos da base foram utilizados como ent
 algoritmos, enquanto as categorias correspondentes aos tipos de tráfego e 
 ataques foram utilizadas como saída esperada dos modelos. Após essa definição, 
 os dados passaram pela etapa de separação entre conjuntos de treinamento e teste 
-utilizando a função \textit{train\_test\_split} da biblioteca \textit{Scikit-learn}, sendo o arquivo 
-\textit{KDDTrain.txt} para treino e o \textit{KDDTest.txt} para teste, divididos na proporção 
+utilizando a função \texttt{train\_test\_split} da biblioteca \texttt{Scikit-learn}, sendo o arquivo 
+\texttt{KDDTrain.txt} para treino e o \texttt{KDDTest.txt} para teste, divididos na proporção 
 clássica de 70\% e 30\%.  Essa divisão permitiu utilizar parte dos registros 
 para treinamento dos algoritmos e outra parte para validação do desempenho dos 
 modelos em dados não utilizados durante o aprendizado. Essa abordagem foi 
@@ -790,7 +737,7 @@ detectar ataques, mas também sua viabilidade computacional para utilização em
 sistemas de detecção de intrusão, nos quais rapidez e eficiência são fatores 
 relevantes para o monitoramento do tráfego de rede.
 
-\subsection{Avaliação de Desempenho}
+\subsubsection{Avaliação de Desempenho}
 Após a etapa de treinamento dos algoritmos de aprendizado de máquina, foi 
 realizada a avaliação dos modelos com o objetivo de medir a eficiência dos 
 classificadores na detecção de intrusões presentes na base $NSL-KDD$. Durante os 
@@ -825,214 +772,768 @@ redução de dimensionalidade no desempenho e no custo computacional dos algorit
 permitindo identificar a abordagem mais eficiente para classificação do tráfego 
 de rede e detecção de intrusões utilizando a base $NSL-KDD$. 
 
-\section{Resultados Preliminares}
-O algorítimo selecionado foi o $Decision Tree$, este conta com o menor tempo de teste e melhor acurácia, estes valores são a maior métrica ultilizada pois o objetivo do sistema é ser execudato em tempo real para garantir uma resposta rápida a incidentes.
-\newline
-\\
-Ultilizando os testes do capítulo anterior, foi desenvolvida uma análise com os variados algorítimos mais ultilizados ($Random Forest$ [$RF$], $Decision Tree$ [$DT$], $KNN$, $SVM$, $Logistic Regression$ [$LR$]).
-Ultilizando um random state de 42 para os algorítimos citados, obtiveram-se os seguintes valores:
+\subsection{MVP2}
+O MVP2 é um NIDS que observa uma cópia passiva do tráfego e classifica cada fluxo
+em uma cascata de dois modelos (Figura \ref{fig:arquitetura}). Os componentes de
+\textit{software} desenvolvidos são:
+\begin{itemize}
+	\item \textbf{netanomaly.py}: extração de atributos, treino do estágio 1 e métricas e rotulagem das bases.
+	\item \textbf{netanomaly\_live.py}: analisador em tempo real, que aplica o modelo congelado a janelas de 10~s.
+	\item \textbf{sink.py}: persistência, que grava janelas no \textit{pool} de treino e alertas no banco.
+	\item \textbf{lifecycle.py}: ciclo de vida do estágio 1 (\textit{pool}, candidato, portão, promoção, despejo, adoção).
+	\item \textbf{netclassify.py}: estágio 2 (veredito, treino, avaliação, promoção, predição e fila de revisão).
+	\item \textbf{migrations/}: esquema PostgreSQL/TimescaleDB, versionado por migração.
+\end{itemize}
+
 \begin{strip}
-	\centering
-	% \small
-	% \setlength{\tabcolsep}{1pt}
-	\begin{tabular}{|l c c c c c c|}
-		\hline
-		Modelo & Acurácia & Precisão & Recall & F1-score & Tempo Treino(s) & Tempo Teste(s) \\
-		\hline
-		RF & 0.9987 & 0.9992 & 0.9979 & 0.9985 & 6.3216 & 0.1268 \\
-		DT & 0.9977 & 0.9975 & 0.9975 & 0.9975 & 0.8541 & 0.0035 \\
-		KNN & 0.9935 & 0.9921 & 0.9940 & 0.9931 & 0.0052 & 16.5641 \\
-		LR & 0.9454 & 0.9504 & 0.9313 & 0.9408 & 3.0691 & 0.0037 \\
-		SVM & 0.9544 & 0.9594 & 0.9418 & 0.9506 & 217.7609 & 9.0564 \\
-		\hline
-	\end{tabular}
-	\captionof{table}{Estátisticas de treino dos modelos}
-	\label{tab:Tempos_treino}
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{\input{arquitetura.tex}}
+  \caption{Arquitetura do MVP2: detecção em tempo real, ciclo de vida do modelo do Estágio 1 e refinamento supervisionado do Estágio 2.}
+  \label{fig:arquitetura}
+\end{figure}
 \end{strip}
-% \clearpage
-%
-% \raggedbottom
-Dados os valores da tabela \ref{tab:Tempos_treino} o algorítimo selecionado foi o $Decision Tree$, dado seu baixo tempo de teste e alta acurácia.\\
-Ultilizando os valores anteriormente definidos, para uma melhor vizualização dos dados que realmente importam, o gráfico foi dividido entre ataques e tráfego normal:
+
+\subsubsection{Ambiente da infraestrutura e conteinerização}
+
+Uma única imagem (\texttt{python:3.13-slim}) serve aos papéis de detector e treinador, garantindo a mesma versão do \textit{scikit-learn} em ambos, o que é necessário porque o artefato \texttt{.joblib} é serializado por versão.
+Os contêineres rodam em \textit{userspace}; as capacidades \texttt{cap\_net\_raw} e \texttt{cap\_net\_admin} são
+atribuídas ao binário \texttt{tcpdump} como \textit{file capabilities}, de modo que um
+processo de UID 1000 abre o \textit{socket} de captura e os arquivos gravados no
+volume pertencem ao usuário do hospedeiro. A Tabela \ref{tab:servicos} resume os
+serviços do \textit{Docker Compose}; os que capturam ou exibem dados só sobem quando
+o perfil correspondente é ativado.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{l l X}
+\toprule
+\textbf{Serviço} & \textbf{Perfil} & \textbf{Função} \\
+\midrule
+banco            & ---              & TimescaleDB, porta só em \texttt{127.0.0.1} \\
+treinador        & ---              & Migrações, candidato diário e predição do Estágio 2 \\
+detector         & sensor           & Captura em \texttt{network\_mode: host} \\
+detector-isolado & sensor-isolado   & NIC dedicada via \textit{macvlan passthru} \\
+replay           & replay           & Reprocessa um \textit{pcap}, sem captura \\
+grafana          & painel           & Painéis dos Estágios 1, 2 e resultado final (consolidado dos estágios anteriores) \\
+\bottomrule
+\end{tabularx}
+\caption{Serviços do \textit{Docker Compose} e perfis de ativação.}
+\label{tab:servicos}
+\end{table}
+
+\textbf{Persistência.} O banco é PostgreSQL 17 com a extensão TimescaleDB,
+organizado no esquema \texttt{na} (14 tabelas e 11 consultas). Quatro
+decisões estruturam o esquema:\\ (i) os fluxos ficam em arquivos \textit{Parquet} em disco, e o banco guarda apenas o índice (\texttt{feature\_windows}), com estado de quarentena e despejo;\\ (ii) o corte do
+analista é aplicado na consulta, com dois limiares distintos: o
+piso de gravação (percentil 0,95, fixo) e o corte de exibição (0,99, ajustável em
+uma \textit{view}, com efeito retroativo sem reprocessamento);\\ (iii) \textit{score} contínuo e
+percentil são guardados juntos, o primeiro para o Estágio 2 e o segundo para revisão do 
+analista;\\ (iv) não há chave estrangeira para a tabela de alertas, pois trata-se de uma
+\textit{hypertable} com retenção de 180 dias. Os parâmetros operacionais ficam em uma
+tabela editável com histórico de alterações por gatilho. Cada migração é
+aplicada uma única vez por um controlador próprio; se houver falha, o treinador aborta, pois treinar contra um
+esquema incerto corromperia a análise.
+
+\textbf{Visualização.} Os painéis do Grafana leem diretamente o banco e cobrem o
+Estágio 1 (alertas acima do corte, quase-acertos, janelas no \textit{pool}, portão do
+último candidato), o Estágio 2 (dispersão do SVM em PCA 2D, desempenho por cenário,
+fila por margem) e o resultado final consolidado. A arquitetura prevista para o
+\textit{front-end} é adaptável: parâmetros editados por um painel de formulários do
+próprio Grafana.
+
+\subsubsection{Mecanismos de captura e extração de fluxos de rede}
+
+\textbf{Captura.} Um contêiner só enxerga o tráfego que chega ao seu
+\textit{namespace} de rede. Por isso, o \textit{macvlan} em modo \textit{bridge} não é adequado. As opções válidas são o modo \textit{host}, em
+que o detector vê uma interface promíscua ligada à porta espelho (SPAN) da
+\textit{bridge}, e o \textit{macvlan passthru}, que entrega a placa inteira ao contêiner
+mantendo-o na rede interna do banco. O arranjo recomendado usa duas interfaces:
+uma de gerência, com IP, e uma de captura, sem IP e em modo promíscuo. No
+laboratório, a máquina virtual do sensor roda sobre Proxmox, com a interface em
+modo promíscuo e a \textit{bridge} virtual com \textit{ageing time} zero, o que faz a
+\textit{bridge} repassar todos os quadros a todas as portas, funcionando como um \textit{hub}.
+O perfil \texttt{replay} reprocessa um \texttt{pcap} gravado pelo mesmo caminho de
+código, o que permite testar o sistema sem captura.
+
+\textbf{Extração.} Os atributos do $NSL-KDD$ não podem ser reproduzidos a partir de
+um \textit{pcap} arbitrário: vários dependem de inspeção de conteúdo e de contadores
+internos do sensor original. O $MVP2$ define, portanto, seu próprio vetor,
+calculável diretamente dos cabeçalhos. Do $MVP1$ vieram a ordem de grandeza (17
+atributos) e a evidência de que volume, contagem e taxa de erro de conexão são os
+sinais mais discriminantes. Os pacotes são lidos em \textit{streaming}, com memória
+proporcional ao número de fluxos, e agregados em duas
+visões (Tabela \ref{tab:atributos}): por fluxo (5-tupla bidirecional) e por 
+\textit{host} (IP de origem), esta última para capturar o leque de conexões (\textit{fan-out})
+típico de varreduras. A visão por fluxo foi a exercitada de ponta a ponta.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{l X}
+\toprule
+\textbf{Grupo} & \textbf{Atributos} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Visão por fluxo (17)}} \\
+Volume      & \texttt{n\_packets}, \texttt{n\_bytes}, \texttt{duration}, \texttt{bytes\_per\_sec}, \texttt{pkts\_per\_sec} \\
+Tamanho     & \texttt{mean\_len}, \texttt{std\_len}, \texttt{min\_len}, \texttt{max\_len} \\
+Tempo       & \texttt{mean\_iat}, \texttt{std\_iat} (intervalo entre pacotes) \\
+Flags TCP   & \texttt{syn\_ratio}, \texttt{ack\_ratio}, \texttt{fin\_ratio}, \texttt{rst\_ratio}, \texttt{psh\_ratio}, \texttt{syn\_no\_ack} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Visão por host de origem (11)}} \\
+Leque       & \texttt{n\_dst}, \texttt{n\_dports}, \texttt{dports\_per\_dst}, \texttt{pkts\_per\_dst} \\
+Volume      & \texttt{h\_packets}, \texttt{h\_bytes}, \texttt{h\_pkts\_per\_sec} \\
+Handshake   & \texttt{h\_syn\_ratio}, \texttt{h\_ack\_ratio}, \texttt{h\_rst\_ratio}, \texttt{syn\_ack\_gap} \\
+\bottomrule
+\end{tabularx}
+\caption{Vetores de atributos do MVP2.}
+\label{tab:atributos}
+\end{table}
+
+\textbf{Duas cadências.} O analisador ao vivo trabalha em janelas de 10~s, que
+definem a latência do alerta. O \texttt{sink}, por sua vez, agrupa os fluxos em
+janelas de 840~s (14~min), que são a unidade de treino, quarentena e despejo.
+
+\subsubsection{Arquitetura de Aprendizado em Dois Estágios}
+A cascata combina um modelo não supervisionado e um supervisionado. O Estágio 1 não
+pode ser supervisionado porque não existe rótulo no tráfego de produção; ele
+funciona como peneira, com \textit{recall} alto e precisão baixa. O Estágio 2 opera
+apenas sobre os alertas do Estágio 1 e usa rótulos do \textit{golden set} e dos
+vereditos do analista, com dois objetivos: recuperar formas de ataque conhecidas
+que o Estágio 1 não enxerga e separar ataque real de anomalia benigna.
+
+\textbf{Estágio 1 --- detector não supervisionado.} O detector é um
+\texttt{StandardScaler} seguido de um \texttt{IsolationForest} com 200 árvores, ambos
+ajustados com pesos por amostra iguais ao peso de recência da janela de origem. O \textit{score} é invertido para que valores maiores signifiquem mais anomalia, e o limiar $\tau$ é o quantil ponderado do \textit{score}
+de treino:
+
+\begin{equation}
+  s(x) = -\,\mathrm{score}(x), \qquad
+  \tau = Q_w\!\left(1 - c\right),
+  \label{eq:limiar}
+\end{equation}
+
+\noindent em que $c$ é o \textit{contamination} (0,01 por padrão) e $Q_w$ é o quantil
+calculado sobre a distribuição acumulada ponderada pelos pesos $w$. O limiar é congelado no artefato: o analisador ao vivo não o recalcula, para que a taxa de alerta não dependa da composição da
+janela corrente.
+
+Junto ao limiar, o artefato guarda uma grade de 1.001 quantis do \textit{score} de treino,
+e o percentil de cada fluxo é calculado contra essa grade, e não contra a própria janela, na qual o “1\% mais anômalo” pode ser apenas tráfego normal.
+Contra a grade do treino, uma janela tranquila não gera alerta, e o percentil fica
+disponível imediatamente.
+
+Para a explicabilidade, uma \texttt{DecisionTreeClassifier} de profundidade 4 é
+treinada sobre os atributos não escalados, tendo como alvo o rótulo atribuído
+pelo próprio \textit{Isolation Forest} (Figura \ref{fig:arvore}). A regra do caminho
+percorrido por cada alerta (por exemplo, \texttt{n\_bytes <= 143452 e bytes\_per\_sec > 3273625 e ack\_ratio <= 0,932})
+é exibida ao analista em unidades reconhecíveis (Figura \ref{fig:janela_analista}).
 \begin{figure}[H]
-	\includegraphics[width=6.69cm,height=4.8cm]{./PCA_2D.png}
-	\caption{PCA classificando tráfego como ataque e normal}
-	\label{fig:pca_ataqueXnormal}
+  \centering
+  \includegraphics[width=\linewidth]{../../notebooks/figuras/B2_arvore.png}
+  \caption{Árvore \textit{surrogate} do \textit{Isolation Forest} promovido (profundidade 4, atributos em escala original). Em laranja, folhas classificadas como normais; em azul, como alerta.}
+  \label{fig:arvore}
 \end{figure}
-Estudando a importância acumulada por features \ref{fig:Importancia_features} com o auxilio dos resutados do $PCA$ \ref{fig:pca_ataqueXnormal} chegou-se a conclusão que com 16 features é possível alcançar uma acurácia com valores a cima de 95\%:\\
 \begin{figure}[H]
-	\includegraphics[width=8.69cm,height=11cm]{./Importancia_features.png}
-	\caption{Representação da importância de cada feature para a acurácia}
-	\label{fig:Importancia_features}
+  \centering
+  \includegraphics[width=\linewidth]{analista.png}
+  \caption{Dashboard painel Resultado Final do analista --- Grafana}
+  \label{fig:janela_analista}
 \end{figure}
-Afim de refinar os dados representado no $PCA$ pela figura \ref{fig:Importancia_features} uma análise similar foi feita utilizado o algorítimo $Decision Tree$ \ref{fig:DecisionTree_features}.
-Indicando que o número ótimo de features é 18, onde a acurácia é maior. \\
+
+
+\textbf{Estágio 2 --- refinador supervisionado.} O Estágio 2 usa
+\texttt{StandardScaler} e \texttt{LinearSVC} com $C=1$ e \texttt{class\_weight="balanced"}.
+Os atributos de entrada são os 17 do fluxo.
+O $SVM$ linear foi escolhido, em vez de uma clusterização pura, pois sua
+\texttt{decision\_function} fornece a distância com sinal ao hiperplano, usada para
+priorizar a revisão; a clusterização fica reservada como apoio à rotulagem em lote.
+
+Uma instalação nova não tem nenhum veredito. O primeiro hiperplano é treinado sobre
+o \textit{golden set} (capturas rotuladas como ataque ou benigno) e entra em produção
+com a decisão registrada como \emph{adotado}. Os
+vereditos do analista são somados ao treino à medida que chegam e valem como rótulo
+da rede real.
+
+O treinador aplica o SVM promovido aos alertas novos a cada 30~s, gravando a classe
+predita, o valor de decisão e a margem. A fila de revisão é ordenada por margem
+crescente: os casos mais próximos da fronteira aparecem primeiro, que é onde o
+veredito mais move o hiperplano. Para o painel, uma projeção PCA em duas dimensões é
+ajustada no treino e congelada no artefato (Figura \ref{fig:pca_pipeline}), de modo
+que pontos de janelas diferentes sejam comparáveis.
+
 \begin{figure}[H]
-	\includegraphics[width=8.8cm,height=6cm]{./decisiontree_features.png}
-	\caption{Features variadas para o decision tree}
-	\label{fig:DecisionTree_features}
+  \centering
+  \includegraphics[width=\linewidth]{pca2d-dashboard.jpg}
+  \caption{Projeção PCA 2D congelada no artefato do Estágio 2, usada no painel: golden set do CIC-IDS-2017 por classe.}
+  \label{fig:pca_pipeline}
 \end{figure}
-% \begin{table}[H]
-% 	\centering
-% 	\begin{tabular}{|l l|}
-% 		\hline
-% 		1. & src\_bytes \\
-% 		2. & dst\_host\_srv\_count \\
-% 		3. & count \\
-% 		4. & dst\_bytes \\
-% 		5. & dst\_host\_srv\_rerror\_rate \\
-% 		6. & hot \\
-% 		7. & dst\_host\_same\_src\_port\_rate \\
-% 		8. & logged\_in \\
-% 		9. & srv\_count \\
-% 		10. & dst\_host\_same\_srv\_rate \\
-% 		11. & duration \\
-% 		12. & wrong\_fragment \\
-% 		13. & dst\_host\_rerror\_rate \\
-% 		14. & dst\_host\_diff\_srv\_rate \\
-% 		15. & dst\_host\_count \\
-% 		16. & dst\_host\_srv\_diff\_host\_rate \\
-% 		17. & dst\_host\_serror\_rate \\
-% 		18. & diff\_srv\_rate \\
-% 		\hline
-% 	\end{tabular}
-% 	\label{tab:top18Features}
-% \end{table}
+
+\subsubsection{Governança de Dados, Resiliência a Envenenamento e Esteira de Validação}
+
+\textbf{Ciclo de vida e \textit{pool} de treino.} A decisão central é que o detector
+\textbf{não é retreinado na janela de tráfego mais recente}. O
+\textit{Isolation Forest} aprende como normal a massa dos dados que recebe; se a janela
+contém ataque, ele passa a ser normal e deixa de ser marcado. Isso é
+explorável de forma gradual: um canal de comando e controle (C2) com batida de 6~h
+é absorvido um pouco mais a cada retreino, sem que o atacante precise evadir nada. O que o dado recente compra de fato é redução de falso
+positivo (servidor novo, mudança de horário de \textit{backup}). Por isso o treino
+ocorre sobre um \textit{pool} curado (Figura \ref{fig:ciclo}):
+
+\begin{itemize}
+  \item \textbf{Quarentena:} a janela só entra no \textit{pool} depois de 7 dias sem
+  indicador de comprometimento ($IOC$) retroativo.
+  \item \textbf{Recência:} cada janela recebe peso
+  $w = 0{,}5^{\,(t_{\max}-t)/h}$, com meia-vida $h = 14$ dias, normalizado pela
+  janela mais nova do \textit{pool}. Janelas com $w < 0{,}05$ são descartadas. A
+  amostragem (limitada a 2 milhões de linhas) é proporcional ao tamanho da janela e
+  serve só para limitar memória; a recência entra pelo \texttt{sample\_weight},
+  para não ser duplicada.
+  \item \textbf{Despejo e procedência:} cada modelo registra quais janelas o
+  treinaram. Descoberto um comprometimento, as janelas do período são despejadas,
+  a consulta \texttt{v\_models\_contaminados} lista os modelos que as absorveram e um
+  novo candidato é treinado sem elas.
+  \item \textbf{Homogeneidade:} janelas com contratos de atributos diferentes não
+  são misturadas, pois isso geraria um modelo cujo vetor de entrada não existe.
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \input{ciclo_vida.tex}
+  \caption{Estados de uma janela de tráfego no \textit{pool} de treino.}
+  \label{fig:ciclo}
+\end{figure}
+
+\textbf{\textit{Benchmark} do \textit{golden set}.} O \textit{golden set} é um conjunto de
+capturas rotuladas, organizado por cenário (Tabela \ref{tab:cenarios}), contra o
+qual todo candidato é avaliado por captura, por cenário e no agregado. As capturas
+podem ser registradas manualmente, a partir de testes de intrusão feitos pelo
+próprio operador, ou derivadas do cronograma oficial de ataques do CIC-IDS-2017. Cada cenário tem um piso absoluto de \textit{recall} por estágio. Os pisos são definidos por estágio porque o
+\textit{Isolation Forest} é estruturalmente cego a ataques volumosos e homogêneos. 
+O Estágio 1 é cobrado de varredura e falso positivo, e
+os ataques densos são cobrados do Estágio 2.
+
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{l X c c}
+\toprule
+\textbf{Cenário} & \textbf{Descrição} & \textbf{E1} & \textbf{E2} \\
+\midrule
+recon        & Varredura de portas e \textit{hosts} (nmap) & 0,90$^*$ & 0,90 \\
+brute\_force & Força bruta em SSH, FTP, HTTP & --- & 0,85 \\
+exfil        & Exfiltração por canal incomum & --- & 0,80 \\
+beacon\_1h   & C2 com batida horária & --- & 0,75 \\
+beacon\_6h   & C2 com batida de 6~h & --- & 0,60 \\
+lateral      & Movimento lateral (SMB, RDP) & --- & 0,80 \\
+benigno      & Controle limpo: mede falso positivo & FPR & FPR \\
+\bottomrule
+\end{tabularx}
+\caption{Cenários do \textit{golden set} e piso de \textit{recall} exigido por estágio. $^*$não obrigatório até haver captura real.}
+\label{tab:cenarios}
+\end{table}
+
+Duas fontes de dados alimentam as avaliações. As capturas
+reais do CIC-IDS-2017 medem detecção. Um gerador sintético
+(\texttt{scripts/gerar\_sintetico.py}) produz \textit{pools} e capturas de varredura,
+beacon e tráfego normal com distribuições controladas; os números obtidos com ele
+medem o mecanismo (portão, quarentena, despejo). Os experimentos de envenenamento usam 5 sementes, com o gerador
+ressemeado antes de cada \textit{pool}, porque seu estado compartilhado faria a
+composição do \textit{pool} depender da ordem das chamadas.
+%NOTE: não tenho certeza se devemos manter o paragrafo de envenenamento a cima
+
+\textbf{Automação da avaliação de candidatos.} O ciclo é regido por três relógios
+separados. A árvore \textit{surrogate} acompanha cada modelo. Uma vez por dia, o
+serviço \texttt{treinador} processa a fila de pedidos de retreino do analista e treina
+um candidato sobre o \textit{pool} vigente, avalia-o contra o \textit{golden set} e grava o
+resultado. A promoção para produção é
+semanal ou sob demanda e \textbf{sempre manual}. O portão, implementado como
+consulta (\texttt{v\_gate\_verdict}), reprova o candidato se qualquer cenário
+isolado:
+
 \begin{enumerate}
-	\item \textbf{src\_bytes}: Bytes enviados da origem para o destino.
-	\item \textbf{dst\_host\_srv\_count}: Número de conexões destinadas a mesma porta no host de destino.
-	\item \textbf{count}: Número de conexões feitas ao mesmo host de destino.
-	\item \textbf{dst\_bytes}: Bytes enviados do destino de volta ao host de origem.
-	\item \textbf{dst\_host\_srv\_rerror\_rate}: Porcentagem de pacotes recusados tentando acessar a mesma porta do destino.
-	\item \textbf{hot}: Número de operações suspeitas detectadas na conexão.
-	\item \textbf{dst\_host\_same\_src\_port\_rate}: Porcentagem de conexões para o destino que ultilizaram a mesma porta de origem.
-	\item \textbf{logged\_in}: Flag booleana que informa se o usuário autenticou no serviço ou não.
-	\item \textbf{srv\_count}: Número de conexões feitas para a mesma porta que a conexão atual.
-	\item \textbf{dst\_host\_same\_srv\_rate}: Porcentagem de conexões que foram para a mesma porta do destino.
-	\item \textbf{duration}: Tempo de duração da conexão em segundos.
-	\item \textbf{wrong\_fragment}: Número de fragmentos corrompidos na conexão.
-	\item \textbf{dst\_host\_rerror\_rate}: Porcentagem de conexões que foram recusadas.
-	\item \textbf{dst\_host\_diff\_srv\_rate}: Porcentagem de conexões que foram para portas diferentes do destino.
-	\item \textbf{dst\_host\_count}: Número de conexões direcinadas para o mesmo ip de destino.
-	\item \textbf{dst\_host\_srv\_diff\_host\_rate}: Porcentagem de conexões para  amesma porta que vieram de varidas origens.
-	\item \textbf{dst\_host\_serror\_rate}: Porcentagem de conexões que receberam erro do tipo $SYN$.
-	\item \textbf{diff\_srv\_rate}: Porcentagem de conexões que foram para portas diferentes.
+  \item cair mais de 0,10 de \textit{recall} em relação ao modelo em produção;
+  \item ficar abaixo do piso absoluto do cenário para aquele estágio; ou
+  \item exceder 2\% de falso positivo no controle benigno.
 \end{enumerate}
 
+O terceiro critério impede que um candidato que alerta em tudo passe
+com \textit{recall} 1,00 em todos os cenários. A avaliação é por cenário, e não
+agregada, porque o envenenamento lento aparece como a queda de um cenário
+específico, que a média esconde. A promoção é manual porque um portão que se
+autoaprova vale apenas o que vale a cobertura do \textit{golden set}: com poucos
+cenários, daria aparência de verificação ao que não foi verificado. Ao promover, o modelo anterior e as árvores que o descreviam são
+aposentados e o artefato é trocado por \texttt{rename()} atômico de um \textit{symlink},
+que o detector recarrega sem reinício. O Estágio 2 segue o mesmo ciclo
+(candidato, avaliação em partição retida de 30\%, promoção).
 
+\section{Resultados}
+Os resultados estão organizados nas duas fases do trabalho. No MVP1, os
+classificadores são comparados na base NSL-KDD, e os números servem para escolher o
+algoritmo e os atributos. No MVP2, a cascata de dois estágios é avaliada de duas
+formas: com métricas medidas \textit{offline} sobre o \textit{golden set} rotulado
+(CIC-IDS-2017) e com a operação do sistema em tráfego real no laboratório, onde não
+existe rótulo e o resultado é apresentado por estudo de caso. Todas as métricas e
+figuras desta seção são geradas pelo \textit{notebook}
+\texttt{notebooks/graficos\_modelos.ipynb}, com \texttt{random\_state = 42}.
 
-\subsection{Análise de Dados e Pré-processamento}
-Para a análise de dados foi considerado a base de dados NSL-KDD com os seguintes ataques listados na tabela \ref{tab:ataquesXcategoria}. alguns dos valores citados não são ataques reais, porém no contexto desta análise componentes como: $loadmodule$, $perl$ e $nmap$ foram categorizados como ataques.\\
-% A base de dados conta com os seguintes valores \\
-% 	\begin{table}[H]
-% 		\centering
-% \begin{tabular}{|c c|}
-% 	\hline
-% 	normal & 67343 \\
-% 	neptune & 41214 \\
-% 	satan & 3633 \\
-% 	ipsweep & 3599 \\
-% 	portsweep & 2931 \\
-% 	smurf & 2646 \\
-% 	nmap & 1493 \\
-% 	back & 956 \\
-% 	teardrop & 892 \\
-% 	warezclient & 890 \\
-% 	pod & 201 \\
-% 	guess\_passwd  & 53 \\
-% 	buffer\_overflow & 30 \\
-% 	warezmaster & 20 \\
-% 	land & 18 \\
-% 	imap & 11 \\
-% 	rootkit & 10 \\
-% 	loadmodule & 9 \\
-% 	ftp\_write & 8 \\
-% 	multihop &  7 \\
-% 	phf & 4 \\
-% 	perl & 3 \\
-% 	spy & 2 \\
-% 	\hline
-% \end{tabular}
-% \caption{Dados presentes na base $NSL-KDD$}
-% 		\label{tab:dados_base_NSL_KDD}
-% 	\end{table}
-Para melhor vizualização dos dados os ataques foram separados nas seguintes categorias: $normal$, $dos$, $probe$, $r2l$, $u2r$.
-	\begin{table}[H]
+\subsection{MVP1}
+
+\subsubsection{Análise de Dados e Pré-processamento}
+A base NSL-KDD contém os ataques listados na Tabela \ref{tab:ataquesXcategoria}.
+Alguns dos rótulos não descrevem ataques propriamente ditos, mas ferramentas ou ações
+(\textit{loadmodule}, \textit{perl}, \textit{nmap}); no contexto desta análise, foram
+tratados como ataque. Para facilitar a leitura, os ataques foram agrupados nas
+categorias \textit{normal}, \textit{DoS}, \textit{probe}, \textit{r2l} e \textit{u2r}.
+
+\begin{table}[H]
 \centering
-		\begin{tabular}{|c|c|c|}
-		    \hline
-		    \textbf{Categoria} & \textbf{Tipos de Ataque} & \textbf{Qtd de Valores}\\
-		    \hline
-		    normal & Normal & 67343 \\
-		    \hline
-		    dos &
-		    \begin{tabular}[c]{@{}c@{}}
-			Neptune \\
-		         smurf \\
-		         teardrop \\
-		         pod \\
-			 land 
-			\end{tabular}
-			& 44971\\
-		    \hline
-		    probe &
-		    \begin{tabular}[c]{@{}c@{}}
-		    nmap \\
-		    ipsweep \\
-		    satan
-		    \end{tabular}
-			  & 8725 \\
-		    \hline
-		    r2l &
-		    \begin{tabular}[c]{@{}c@{}}
-			warezclient \\
-		        warezmaster \\
-		        guess\_passwd \\
-		        imap \\
-		        ftp\_write \\
-		        multihop \\
-		        phf \\
-		        spy
-		    \end{tabular}
-			& 995 \\
-		    \hline
-		    u2r &
-		    \begin{tabular}[c]{@{}c@{}}
-		       buffer\_overflow \\
-		       rootkit \\
-		       loadmodule \\
-		       perl
-		    \end{tabular}
-			& 52 \\
-		    \hline
-		\end{tabular}
-	\caption{Definição de tipos de ataque por grupos}
+\footnotesize
+\begin{tabular}{|c|c|c|}
+	\hline
+	\textbf{Categoria} & \textbf{Tipos de Ataque} & \textbf{Qtd. de registros}\\
+	\hline
+	normal & normal & 67.343 \\
+	\hline
+	DoS &
+	\begin{tabular}[c]{@{}c@{}} neptune, smurf, teardrop, \\ pod, land \end{tabular}
+	& 44.971 \\
+	\hline
+	probe &
+	\begin{tabular}[c]{@{}c@{}} nmap, ipsweep, satan \end{tabular}
+	& 8.725 \\
+	\hline
+	r2l &
+	\begin{tabular}[c]{@{}c@{}} warezclient, warezmaster, \\ guess\_passwd, imap, ftp\_write, \\ multihop, phf, spy \end{tabular}
+	& 995 \\
+	\hline
+	u2r &
+	\begin{tabular}[c]{@{}c@{}} buffer\_overflow, rootkit, \\ loadmodule, perl \end{tabular}
+	& 52 \\
+	\hline
+\end{tabular}
+\caption{Tipos de ataque agrupados por categoria (\texttt{KDDTrain+}).}
 \label{tab:ataquesXcategoria}
-	\end{table}
-	Com o objetivo de análisar os dados e diminuir o espaço dimensional, foi utilizado a matriz de correlação (figura \ref{fig:matriz_corr}) que representa que a contagem de pacotes e ocorrência de erros são os componentes com maior correlação entre si.
+\end{table}
+
+A matriz de correlação (Figura \ref{fig:matriz_corr}) mostra que os atributos de
+contagem de conexões e de taxa de erro são os mais correlacionados entre si, o que
+indica redundância e motiva a redução de dimensionalidade.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=8cm,height=8cm]{matriz_corr.png}
-\caption{Matriz de correlação da base NSL\_KDD}
+\caption{Matriz de correlação da base NSL-KDD.}
 \label{fig:matriz_corr}
 \end{figure}
-Para validar as informações da matriz de correlação foi feita uma análise baseada em $PCA$, plotando um gráfico na figura \ref{fig:pca_componentes} com os dois primeiros componentes e separando os valores pelos grupos anteriormente mencionados na tabela \ref{tab:ataquesXcategoria}.
+
+Para validar essa leitura, a Figura \ref{fig:pca_componentes} projeta os registros
+nas duas primeiras componentes do PCA, separados pelas categorias da Tabela
+\ref{tab:ataquesXcategoria}, e a Figura \ref{fig:pca_ataqueXnormal} mostra a mesma
+projeção apenas com as classes normal e ataque. A separação já é visível em duas
+dimensões para \textit{DoS} e \textit{probe}; \textit{r2l} e \textit{u2r} ficam
+sobrepostas ao tráfego normal, o que antecipa a dificuldade dos classificadores nessas
+categorias.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=8.69cm,height=7cm]{pca_classes.png}
-	\caption{vizualização de dois componentes do $PCA$ separado por classes}
+	\caption{Duas primeiras componentes do PCA, separadas por categoria.}
 	\label{fig:pca_componentes}
 \end{figure}
 
-\subsection{Redução de Dimensionalidade e Seleção de Atri-butos}
-Buscando uma margem de variância a cima de 95\% foi calculado o $PCA$ para variados números de componentes, para descobrir a melhor variância, com o menor número de componentes. Definido 23 de todos os 43 componentes como a melhor média amostral
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=8.69cm,height=7cm]{./PCA_2D.png}
+	\caption{Duas primeiras componentes do PCA: ataque e tráfego normal.}
+	\label{fig:pca_ataqueXnormal}
+\end{figure}
+
+\subsubsection{Comparação dos classificadores}
+Os cinco classificadores ($Random Forest$ [RF], $Decision Tree$ [DT], KNN com
+$k=5$, $Logistic Regression$ [LR] e SVM linear) foram treinados com os 41 atributos
+padronizados e avaliados em dois conjuntos: a partição retida de 30\% do
+\texttt{KDDTrain+} (Tabela \ref{tab:Tempos_treino}) e o \texttt{KDDTest+}, o conjunto
+de teste oficial (Tabela \ref{tab:kddtest}).
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{2pt}
+	\begin{tabular}{|l|c|c|c|c|c|c|}
+		\hline
+		\textbf{Modelo} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{T. treino (s)} & \textbf{T. teste (s)} \\
+		\hline
+		RF  & 0,9990 & 0,9995 & 0,9984 & 0,9989 & 1,729   & 0,0369 \\
+		DT  & 0,9981 & 0,9981 & 0,9977 & 0,9979 & 0,601   & \textbf{0,0038} \\
+		KNN & 0,9958 & 0,9955 & 0,9956 & 0,9955 & 0,005   & 2,567 \\
+		LR  & 0,9537 & 0,9597 & 0,9399 & 0,9497 & 2,696   & 0,0085 \\
+		SVM & 0,9596 & 0,9662 & 0,9462 & 0,9561 & 154,420 & 7,663 \\
+		\hline
+	\end{tabular}
+	\caption{Métricas na partição retida (30\% do \texttt{KDDTrain+}, 37.792 registros). Acc = acurácia, Prec = precisão, Rec = \textit{recall}.}
+	\label{tab:Tempos_treino}
+\end{table}
+
+Na partição retida, todos os modelos baseados em árvore e o KNN ficam acima de
+99,5\% de acurácia. Esse resultado é otimista porque treino e teste vêm do mesmo
+arquivo: os mesmos tipos de ataque aparecem nos dois lados. O \texttt{KDDTest+} traz
+17 tipos de ataque ausentes do treino e, por isso, mede a generalização. Nele, todos
+os modelos perdem entre 16 e 23 pontos de acurácia, e a diferença entre eles aparece.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabular}{|l|c|c|c|c|c|c|}
+		\hline
+		\textbf{Modelo} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{MCC} \\
+		\hline
+		RF  & 0,7650 & 0,9668 & 0,6081 & 0,7466 & 0,0276 & 0,5996 \\
+		DT  & \textbf{0,8348} & 0,9706 & \textbf{0,7320} & \textbf{0,8346} & 0,0293 & \textbf{0,7030} \\
+		KNN & 0,7686 & 0,9704 & 0,6122 & 0,7508 & 0,0247 & 0,6064 \\
+		LR  & 0,7519 & 0,9250 & 0,6140 & 0,7380 & 0,0658 & 0,5598 \\
+		SVM & 0,7568 & 0,9647 & 0,5945 & 0,7356 & 0,0287 & 0,5871 \\
+		\hline
+	\end{tabular}
+	\caption{Métricas no \texttt{KDDTest+} (22.544 registros, com ataques inéditos). FPR = taxa de falso positivo; MCC = coeficiente de correlação de Matthews.}
+	\label{tab:kddtest}
+\end{table}
+
+A $Decision Tree$ é o modelo com melhor generalização: 0,8348 de acurácia e 0,732 de
+\textit{recall} no \texttt{KDDTest+}, 12 pontos acima do segundo colocado em
+\textit{recall}, com o menor tempo de teste entre os cinco (3,8~ms para 37.792
+registros). A Figura \ref{fig:recall_categoria} mostra de onde vem a vantagem: nas
+categorias minoritárias, a DT detecta 39\% dos ataques \textit{r2l} contra no máximo
+12\% dos demais modelos, e 40\% dos \textit{u2r}. Em todos os modelos, \textit{r2l} e
+\textit{u2r} continuam sendo as categorias mais difíceis, como já antecipava a
+sobreposição observada no PCA.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{../../notebooks/figuras/A7_recall_por_categoria.png}
+	\caption{Taxa de acerto por categoria no \texttt{KDDTest+} (normal = especificidade; demais categorias = \textit{recall}).}
+	\label{fig:recall_categoria}
+\end{figure}
+
+A Figura \ref{fig:fronteiras} ilustra como cada família de modelo recorta o espaço.
+Para que a fronteira possa ser desenhada, cada modelo foi retreinado apenas com PC1 e
+PC2; a figura é ilustrativa e não corresponde aos modelos avaliados nas tabelas. A
+árvore produz recortes ortogonais aos eixos, enquanto LR e SVM linear ficam limitados
+a uma única reta.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{../../notebooks/figuras/A6_fronteiras_pca.png}
+	\caption{Fronteiras de decisão de cada algoritmo no plano PC1 $\times$ PC2.}
+	\label{fig:fronteiras}
+\end{figure}
+
+Como o objetivo do sistema é operar em tempo real, o critério de escolha combinou
+generalização e custo de inferência. A $Decision Tree$ ficou em primeiro lugar nos
+dois critérios e foi o algoritmo selecionado.
+
+\subsubsection{Redução de Dimensionalidade e Seleção de Atributos}
+Para preservar mais de 95\% da variância, o PCA precisa de 23 das 41 componentes
+(Figura \ref{fig:pca_variancia}). A redução, porém, não favoreceu os classificadores:
+no \texttt{KDDTest+}, o F1 da $Decision Tree$ caiu de 0,8346 com os 41 atributos para
+0,7714 com as componentes do PCA, e o do $Random Forest$ caiu de 0,7466 para 0,7387.
+Só a regressão logística teve ganho marginal (de 0,7380 para 0,7435). A projeção
+mistura atributos com escalas e significados diferentes, e a árvore perde os cortes
+diretos que fazia sobre atributos individuais.
+
 \begin{figure}[H]
 \centering
-\includegraphics[width=8.5cm,height=5.5cm]{pcaXvariancia.png}	
-\caption{Variância explicada para PCA}
+\includegraphics[width=8.5cm,height=5.5cm]{pcaXvariancia.png}
+\caption{Variância explicada acumulada do PCA.}
 \label{fig:pca_variancia}
 \end{figure}
+
+A seleção de atributos funcionou melhor que a projeção. As Figuras
+\ref{fig:Importancia_features} e \ref{fig:DecisionTree_features} mostram a importância
+de cada atributo e a acurácia da $Decision Tree$ treinada com os $k$ atributos mais
+importantes: a curva se estabiliza acima de 95\% e atinge o máximo com 18 atributos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=8.69cm,height=11cm]{./Importancia_features.png}
+	\caption{Importância de cada atributo.}
+	\label{fig:Importancia_features}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=9cm,height=6cm]{./decisiontree_features.png}
+	\caption{Acurácia da $Decision Tree$ em função do número de atributos.}
+	\label{fig:DecisionTree_features}
+\end{figure}
+
+Os 18 atributos selecionados são:
+\begin{enumerate}
+	\item \textbf{src\_bytes}: número de bytes enviados da origem para o destino.
+	\item \textbf{dst\_host\_srv\_count}: quantidade de conexões para o mesmo serviço do destino (entre as últimas 100).
+	\item \textbf{count}: número de conexões para o mesmo \textit{host} de destino nos últimos 2 segundos.
+	\item \textbf{dst\_bytes}: número de bytes enviados do destino para a origem.
+	\item \textbf{dst\_host\_srv\_rerror\_rate}: percentual de conexões recusadas entre as contadas em \textbf{dst\_host\_srv\_count}.
+	\item \textbf{hot}: número de indicadores de acesso a diretórios do sistema ou de criação e execução de programas.
+	\item \textbf{dst\_host\_same\_src\_port\_rate}: percentual de conexões que usam a mesma porta de origem da conexão atual.
+	\item \textbf{logged\_in}: indicador binário de autenticação bem-sucedida.
+	\item \textbf{srv\_count}: número de conexões para a mesma porta da conexão atual nos últimos 2 segundos.
+	\item \textbf{dst\_host\_same\_srv\_rate}: percentual de conexões ao mesmo \textit{host} de destino que usam a mesma porta.
+	\item \textbf{duration}: duração da conexão em segundos.
+	\item \textbf{dst\_host\_rerror\_rate}: percentual de conexões recusadas.
+	\item \textbf{dst\_host\_diff\_srv\_rate}: percentual de conexões para portas diferentes do mesmo destino.
+	\item \textbf{dst\_host\_count}: número de conexões direcionadas ao mesmo IP de destino.
+	\item \textbf{dst\_host\_serror\_rate}: percentual de conexões com erro do tipo $SYN$.
+	\item \textbf{wrong\_fragment}: número de fragmentos corrompidos na conexão.
+	\item \textbf{dst\_host\_srv\_diff\_host\_rate}: percentual de conexões para a mesma porta vindas de origens diferentes.
+	\item \textbf{diff\_srv\_rate}: percentual de conexões para portas diferentes.
+\end{enumerate}
+
+Do MVP1, duas conclusões passaram ao MVP2: a ordem de grandeza do vetor de atributos
+(17 atributos por fluxo) e a evidência de que volume, contagem e taxa de erro de
+conexão são os sinais mais discriminantes.
+
+\subsection{MVP2}
+O MVP2 foi avaliado em duas frentes. A primeira é a avaliação \textit{offline} sobre
+o \textit{golden set}: 14.615 fluxos do CIC-IDS-2017 rotulados pelo cronograma oficial
+da base (875 de ataque e 13.740 de controle benigno do mesmo período). A segunda é a
+operação do sistema em tempo real no laboratório, sobre o tráfego da rede
+\texttt{192.168.60.0/24}.
+
+\subsubsection{Estágio 1 --- \textit{Isolation Forest}}
+O \textit{Isolation Forest} promovido ($c = 0{,}01$) marcou 0,87\% do \textit{pool}
+de treino como alerta, coerente com o \textit{contamination} configurado. No
+\textit{golden set}, porém, o \textit{recall} foi \textbf{zero}: nenhum dos 875 fluxos
+de ataque ultrapassou o limiar, e 131 fluxos benignos foram marcados (FPR de 0,95\%),
+como mostra a Figura \ref{fig:if_golden}. O ROC-AUC de 0,718 indica que o escore
+ordena os ataques acima da maior parte do tráfego benigno, mas não acima do benigno
+atípico, que é justamente o que o limiar seleciona.
+
+\begin{strip}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{../../notebooks/figuras/B1_isolation_forest.png}
+	\caption{Estágio 1 no \textit{golden set}: matriz de confusão, curvas ROC e PR, distribuição do escore e posição dos ataques na escala de percentil do \textit{pool}.}
+	\label{fig:if_golden}
+\end{figure}
+\end{strip}
+
+A causa é estrutural. O painel inferior direito da Figura
+\ref{fig:if_golden} mostra que os ataques do \textit{golden set} se acumulam em um
+pico estreito por volta do percentil 64 do \textit{pool}: são milhares de fluxos
+quase idênticos, que formam um aglomerado denso. O \textit{Isolation Forest} isola
+pontos \textbf{raros}, de modo que um ataque volumoso e homogêneo parece normal ao
+detector, e parece mais normal quanto mais se repete. O histórico de candidatos
+confirma isso: todos os 20 candidatos treinados com $c = 0{,}01$ ao longo do
+projeto tiveram \textit{recall} de 0,000, e subir o \textit{contamination} para
+0,03 elevou o \textit{recall} para apenas 0,003, com FPR entre 3,7\% e 5,5\%. Isso justifica a existência de um segundo
+estágio supervisionado.
+
+A árvore \textit{surrogate} (Figura \ref{fig:arvore}) reproduz as decisões do
+\textit{Isolation Forest} com 99,73\% de concordância no \textit{pool} (partição de
+30\%, 60.000 fluxos). Ela recupera 75,2\% dos alertas do $IF$ e gera apenas 9 alertas
+que o $IF$ não geraria (Figura \ref{fig:fidelidade}). As regras exibidas ao analista
+explicam, portanto, a maior parte das decisões do detector, sobretudo por meio de
+\texttt{n\_bytes}, \texttt{bytes\_per\_sec} e \texttt{syn\_no\_ack} (Figura \ref{fig:janela_analista}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{../../notebooks/figuras/B2_arvore_fidelidade.png}
+	\caption{Fidelidade da árvore \textit{surrogate} ao \textit{Isolation Forest} e importância dos atributos.}
+	\label{fig:fidelidade}
+\end{figure}
+
+\subsubsection{Estágio 2 --- SVM linear}
+O estágio 2 (\texttt{StandardScaler} + \texttt{LinearSVC} com
+\texttt{class\_weight="balanced"}) foi avaliado em uma partição estratificada de
+30\% do \textit{golden set}, com o modelo treinado nos 70\% restantes. Os resultados
+estão na Tabela \ref{tab:estagios} e na Figura \ref{fig:svm_golden}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{2.5pt}
+	\begin{tabular}{|l|c|c|c|c|c|c|}
+		\hline
+		\textbf{Modelo} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{FPR} & \textbf{AUC} & \textbf{MCC} \\
+		\hline
+		IF (estágio 1)        & 0,000 & 0,000 & 0,000 & 0,0097 & 0,7147 & $-$0,024 \\
+		LinearSVC (estágio 2) & 0,910 & \textbf{1,000} & 0,953 & 0,0063 & 0,9996 & 0,951 \\
+		\hline
+		\multicolumn{7}{|l|}{\textit{Matriz do estágio 2: VP = 263, FP = 26, FN = 0, VN = 4.096}} \\
+		\hline
+	\end{tabular}
+	\caption{Estágios 1 e 2 na mesma partição de teste (30\% do \textit{golden set}, 4.385 fluxos).}
+	\label{tab:estagios}
+\end{table}
+
+Com os mesmos 17 atributos e os mesmos fluxos, o classificador supervisionado detecta
+todos os 263 ataques da partição de teste, com 26 falsos positivos (0,63\%). O ROC-AUC
+passa de 0,71 para 0,9996, e a precisão média (AP), de 0,107 para 0,989. A diferença
+não está nos atributos, e sim no método: com o rótulo, o $SVM$ aprende a fronteira do
+aglomerado denso que o \textit{Isolation Forest} trata como normal. O custo é baixo:
+o treino levou 24~ms, e a predição dos 4.385 fluxos, menos de 1~ms.
+
+\begin{strip}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{../../notebooks/figuras/B3_linearsvc.png}
+	\caption{Estágio 2 na partição de teste: matriz de confusão, ROC e PR comparadas às do estágio 1, distribuição da margem e pesos do hiperplano.}
+	\label{fig:svm_golden}
+\end{figure}
+\end{strip}
+%FIXME: a cor do gráfico mencionado inferior direito está errada
+
+Os pesos do hiperplano (painel inferior direito da Figura \ref{fig:svm_golden}) têm
+leitura direta. Tamanho médio e desvio do tamanho dos pacotes (\texttt{mean\_len},
+\texttt{std\_len}) e intervalo médio entre pacotes (\texttt{mean\_iat}) empurram o
+fluxo para o lado benigno, enquanto duração (\texttt{duration}) e irregularidade
+temporal (\texttt{std\_iat}) o empurram para o lado de ataque. O resultado descreve
+uma sessão longa de pacotes pequenos e repetitivos, que é o perfil de um ataque
+automatizado.
+
+\textbf{Modelo em produção.} O SVM promovido no sensor (\texttt{192.168.60.33}) é
+treinado sobre o \textit{golden set} somado aos vereditos do analista. Sobre os
+14.100 fluxos rotulados disponíveis, ele classifica de forma errada 515 (3,7\%). As
+métricas são \textit{in-sample}, pois esses dados entraram no treino, e servem apenas
+como diagnóstico. As Figuras \ref{fig:SVM_hiperplano} e \ref{fig:SVM_hiperplano3D}
+desenham o hiperplano em uma base alinhada a ele: o eixo horizontal é a distância com
+sinal de cada fluxo ao hiperplano, e os demais eixos são componentes principais do
+resíduo ortogonal. Os erros (marcados com X) concentram-se do lado de ataque, junto
+ao hiperplano, e são fluxos benignos parecidos com o aglomerado de ataque, ou seja,
+falsos positivos. Em um IDS, esse é o tipo de erro preferível ao falso negativo.
+
+\begin{strip}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../notebooks/figuras/B5_svm_hiperplano_2d_192_168_60_33.png}
+\caption{Hiperplano do SVM em produção: base alinhada (visão geral em escala logarítmica e \textit{zoom} linear) e interseção com o PCA 2D do painel.}
+\label{fig:SVM_hiperplano}
+\end{figure}
+\end{strip}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../../notebooks/figuras/svm360_alinhado_192_168_60_33/frame_032_az080.0.png}
+\caption{Hiperplano do SVM em produção, em 3D (base alinhada).}
+\label{fig:SVM_hiperplano3D}
+\end{figure}
+
+A projeção no PCA 2D usada no painel do Grafana (Figura \ref{fig:SVM_hiperplano},
+painel direito) é aproximada: o lado do hiperplano em que o ponto aparece no desenho
+coincide com o lado real em 80\% dos fluxos. Por isso, a decisão exibida ao analista
+vem sempre da margem calculada nas 17 dimensões, e não da posição do ponto no
+gráfico.
+
+\textbf{Limite da cascata.} As métricas da Tabela \ref{tab:estagios} avaliam cada
+estágio isoladamente. Em operação, o estágio 2 classifica apenas os fluxos gravados
+como alerta pelo estágio 1, isto é, os que estão acima do piso de gravação (percentil
+95). Os ataques do \textit{golden set}, concentrados em torno do percentil 64, não
+chegariam ao estágio 2, e a cascata não os detectaria. O \textit{recall} de 1,000 do
+$SVM$ indica que o classificador separa essa forma de ataque quando a recebe. Fechar essa lacuna exige atributos que
+enxerguem a repetição, como a visão por \textit{host} da Tabela
+\ref{tab:atributos}.
+
+\subsubsection{Aplicação em tráfego real}
+No tráfego de produção não existe rótulo: o painel \textit{Acerto vs. rótulo real}
+indica \textit{sem rótulo} nos dois casos a seguir. A avaliação é feita, então, por
+eventos cuja natureza é conhecida por construção: um evento benigno e incomum, e um
+ataque executado de forma deliberada no laboratório. Os dois casos aparecem no painel
+\textit{Resultado final}, que consolida, para cada alerta, a decisão do estágio 1, a
+do estágio 2 e o veredito do analista, nessa ordem de precedência.
+
+\textbf{Caso 1 --- anomalia benigna: reinício do modem.} Entre 00h00 e 12h50 de
+18/09/2026, o estágio 1 gerou 373 alertas, todos classificados pelo estágio 2: 341
+como benignos e 32 como ataque (Figura \ref{fig:anomalia_benigna}). O pico às 10h31,
+com 46 alertas em uma única janela, coincide com o reinício do modem.
+
+No laboratório, o modem e o roteador são equipamentos separados. O modem tem uma
+rede exclusiva, e o roteador interliga essa rede à rede local
+(\texttt{192.168.60.0/24}), onde está o sensor. Por isso, o reinício do modem
+derrubou apenas o acesso à internet: a rede interna continuou funcionando
+normalmente, sem perda de endereço nem de conectividade entre os \textit{hosts}
+locais. O sensor, que observa a rede local, viu apenas o efeito da queda do link
+externo: conexões com destinos na internet interrompidas, tentativas de reconexão
+sem resposta durante a indisponibilidade e a retomada das sessões quando o modem
+voltou. Esse padrão é atípico para a rede, e por isso o alerta do estágio 1 está
+correto do ponto de vista estatístico. O estágio 2, porém, classificou os 46 fluxos
+do pico como benignos, porque a forma desses fluxos não se parece com a dos ataques
+que ele aprendeu.
+
+O caso confirma a divisão de papéis prevista na arquitetura. Um detector não
+supervisionado não sabe distinguir uma falha de infraestrutura de um ataque: os dois
+são desvios em relação ao tráfego habitual. A falha de um enlace externo, que não
+compromete a rede interna e não exige resposta de segurança, chegaria ao analista
+como incidente se o sistema tivesse um único estágio. Com a cascata, ela é
+registrada, mas não é classificada como ataque.
+
+\begin{strip}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{anomalia_benigna.jpg}
+	\caption{Painel \textit{Resultado final} em 18/09/2026: pico de 46 alertas às 10h31, causado pelo reinício do modem e classificado inteiramente como benigno pelo estágio 2.}
+	\label{fig:anomalia_benigna}
+\end{figure}
+\end{strip}
+
+O caso ilustra a função do segundo estágio. No período, o estágio 2 retirou 341 dos
+373 alertas (91,4\%) do caminho do analista, que passou a revisar 32 alertas em vez
+de 373. Os 32 classificados como ataque não têm veredito registrado e, por isso, não
+podem ser contados como acertos ou erros. Eles vão para a fila de revisão, ordenados
+pela margem do SVM.
+
+\textbf{Caso 2 --- anomalia maligna: varredura de portas.} Em 25/11/2026, às 12h50,
+foi executada a partir da rede do laboratório uma varredura \texttt{nmap} das 1.000
+portas mais comuns de um \textit{host}. Entre 12h43 e 13h55, o estágio 1 gerou cerca
+de 1.090 alertas, todos classificados pelo estágio 2: cerca de 1.000 como ataque e 85
+como benignos (Figura \ref{fig:anomalia_maligna}). Na janela da varredura, o painel
+registra cerca de 1.000 alertas de ataque e 1 benigno, o que corresponde a
+aproximadamente um fluxo por porta sondada. Os 85 benignos do restante do período
+são tráfego de fundo da rede, como UDP \textit{multicast} (\texttt{224.0.0.0/4}),
+que a tabela do painel mostra com margem entre 6 e 16 do lado benigno.
+
+\begin{strip}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{anomalia_maligna.jpg}
+	\caption{Painel \textit{Resultado final} em 25/11/2026: varredura \texttt{nmap} de 1.000 portas às 12h50, com cerca de 1.000 alertas classificados como ataque pelo estágio 2.}
+	\label{fig:anomalia_maligna}
+\end{figure}
+\end{strip}
+
+A varredura é o contraponto do resultado do \textit{golden set}. Cada sonda gera um
+fluxo curto, tipicamente de um ou dois pacotes com \texttt{SYN} sem resposta ou
+respondido com \texttt{RST}, de um tipo raro no tráfego normal. Ao contrário do ataque volumoso e
+homogêneo do \textit{golden set}, esses fluxos são isoláveis, e o estágio 1 os marca
+como alerta. O estágio 2 confirma a classificação. O alerta aparece na mesma janela
+da varredura, já que o analisador ao vivo trabalha em janelas de 10~s.
+
+Os dois casos mostram a cascata funcionando como projetada: o estágio 1 trata como
+anomalia tudo o que é raro, seja malicioso ou não, e o estágio 2 separa o reinício
+do modem da varredura. A Tabela \ref{tab:casos} resume os dois cenários.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\columnwidth}{l X X}
+		\toprule
+		 & \textbf{Reinício do modem} & \textbf{Varredura \texttt{nmap}} \\
+		\midrule
+		Natureza          & Benigna, incomum          & Maliciosa, deliberada \\
+		Alertas (estágio 1)& 373 (46 no pico)         & $\approx$1.090 ($\approx$1.000 no pico) \\
+		Ataque (estágio 2) & 32 (0 no pico)           & $\approx$1.000 \\
+		Benigno (estágio 2)& 341 (46 no pico)         & 85 (1 no pico) \\
+		Resultado         & Suprimido antes do analista & Encaminhado como ataque \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Comparação dos dois estudos de caso em tráfego real.}
+	\label{tab:casos}
+\end{table}
 
 \section{Conclusão}
 Este trabalho apresentou uma análise exploratória e experimental de técnicas de \textit{Machine Learning} aplicadas a Sistemas de Detecção de Intrusões em Redes ($NIDS$), utilizando como referência o conjunto de dados $NSL-KDD$. Diante do desafio imposto pelo crescimento expressivo do tráfego de rede e pela sofisticação das ameaças cibernéticas contemporâneas, a pesquisa atingiu seus objetivos gerais ao mapear a eficácia de tratamentos computacionais e algorítmicos voltados à segurança da informação.
@@ -1047,10 +1548,10 @@ Por fim, os resultados obtidos demonstram o potencial da utilização de técnic
 
 \begin{enumerate}
 	\item \textbf{Definição do Tema de Pesquisa:} Realização de estudos introdutórios sobre a área de Segurança da Informação, com foco em $IDS$ e aplicação de técnicas de Machine Learning na detecção de ameaças cibernéticas.
-	\item \textbf{Levantamento de Referências Bibliográficas:} Investigação de artigos científicos, trabalhos acadêmicos e materiais técnicos relacionados à detecção de intrusões, pré-processamento de dados e algoritmos de \textit{Machine Learning} aplicados à cibersegurança.
+	\item \textbf{Levantamento de Referências Bibliográficas:} Levantamento de trabalhos sobre detecção de intrusões, pré-processamento e algoritmos de \textit{Machine Learning}.
 	\item \textbf{Desenvolvimento do MVP1:} Aplicação prática dos modelos utilizando a base NSL-KDD, envolvendo etapas de pré-processamento de dados, treinamento e avaliação de algoritmos supervisionados, com análise de métricas de desempenho para definição do modelo mais adequado, além da consolidação da fundamentação teórica e dos estudos realizados ao longo da pesquisa.
 	\item \textbf{Apresentação do Trabalho de Conclusão de Curso:} Apresentação formal do projeto desenvolvido, abordando fundamentação teórica, metodologia aplicada, desenvolvimento do MVP, resultados alcançados e considerações finais do trabalho.
-	\item \textbf{Desenvolvimento do MVP2:} Implementação de melhorias no modelo selecionado e aplicação das técnicas desenvolvidas para construção do protótipo sistema de detecção de intrusões, paralelamente à documentação dos resultados.
+	\item \textbf{Desenvolvimento do MVP2:} Implementação de melhorias do pipeline em dois estágios, ciclo de vida, persistência, contêineres e painéis.
 	\item \textbf{Entrega do Trabalho de Conclusão de Curso:} Submissão do relatório final do projeto, contendo a descrição detalhada de todas as etapas realizadas, análises dos resultados obtidos e conclusões derivadas da pesquisa.
 \end{enumerate}
 
@@ -1105,6 +1606,7 @@ Como inspiração para seguir em frente diante dos desafios, destacamos
 a frase de Walt Disney: “Todos os seus sonhos podem se tornar realidade 
 se você tiver a coragem para persegui-los”.
 
+\input{simbologia.tex}
 \section{Anexos}
 \begin{table*}[htbp]
 \centering
@@ -1151,7 +1653,7 @@ Título & Citações & Autor & Ano & Tipo & HIDS/NIDS & Sig. & Técnica & Técni
 
 \cite{Belavagi2016Performance} & 482 & Belavagi \& Muniyal & 2016 & Estudo de Caso & NIDS & Anomalia/Uso Ind. & Supervisionada & LR, SVM, GNB, RF & 99\% (Acurácia) & NSL-KDD \\
 
-\cite{Rathore2016RealTime} & 147 & Rathore et al. & 2017 & Proposta & NIDS & Anomalia & Supervisionada & REPTree, J48, SVM, NB & > 99\% (Taxa Ver. Pos.) & DARPA, KDD99, NSL-KDD \\
+\cite{Rathore2016RealTime} & 147 & Rathore et al. & 2017 & Proposta & NIDS & Anomalia & Supervisionada & REPTree, J48, SVM, NB & 99\% (Taxa Ver. Pos.) & DARPA, KDD99, NSL-KDD \\
 
 \cite{Khraisat2019Survey} & 256 & Khraisat et al. & 2020 & Proposta & Ambos & Híbrido & Supervisionada & Stacking (C5.0 + One-Class SVM) & 97,04\% (ADFA) & NSL-KDD, ADFA \\
 
@@ -1163,7 +1665,53 @@ Título & Citações & Autor & Ano & Tipo & HIDS/NIDS & Sig. & Técnica & Técni
 
 \cite{IBM2026Supervised} & Não se aplica & Belcic et al. & 2026 & Estudo Didático & Não se aplica & Não se aplica & Ambos & LR, DT, SVM, RF, KNN e outros & Não se aplica & Bases didáticas \\
 
-\cite{scikit2026learn} & Não se aplica & Belcic et al. & 2026 & Estudo Didático & Não se aplica & Não se aplica & Ambos & LR, DT, SVM, RF, KNN e outros & Não se aplica & Bases didáticas \\
+\cite{scikit2026learn} & Não se aplica & Scikit-Learn & 2026 & Estudo Didático & Não se aplica & Não se aplica & Ambos & LR, DT, SVM, RF, KNN e outros & Não se aplica & Bases didáticas \\
+
+\cite{Merkel2014Docker} & 7419 & Merkel \& Dirk & 2014 & Visão geral / Estudo técnico & Não se aplica & Não se aplica & Não se aplica & Não se aplica & Não se aplica & Não se aplica \\
+
+\cite{Tony2008Isolation} & 13632 & F. T. Liu \& K. M. Ting \& Z.-H. Zhou & 2008 & Proposta / Pesquisa experimental & Não se aplica & Anomalia & Não Supervisionada & Isolation Forest & Alta AUC e tempo de execução linear $O(n)$, superando LOF, ORCA e Random Forest em eficiência e escalabilidade & 12 bases públicas (UCI e dados sintéticos), incluindo KDDCup99 (http, smtp, forestcover, shuttle, breastw, etc.) \\
+
+\cite{Corinna1995Support} & 90227 & Cortes \& Vapnik & 1995 & Proposta / Pesquisa teórica e experimental & Não se aplica & Não se aplica & Supervisionada & SVM e Kernel Trick & Taxas de erro altamente competitivas frente a redes neurais e classificadores da época, com forte generalização & USPS e NIST (reconhecimento óptico de dígitos manuscritos) \\
+
+\cite{Battista2012Poisoning} & 2893 & Biggio \& Nelson \& Laskov & 2012 & Pesquisa experimental / Análise de segurança & Não se aplica & Não se aplica & Supervisionada & SVM & Demonstração de degradação severa da acurácia de teste da SVM com injeção de uma pequena fração de pontos maliciosos & Dados sintéticos 2D e subconjunto da base MNIST (classificação de dígitos) \\
+
+\cite{Settles2009Active} & 10434 & B. Settles & 2009 & Revisão da literatura (Survey) & Não se aplica & Não se aplica & Semi-Supervisionada & Active Learning & Redução significativa no número de instâncias rotuladas necessárias para atingir acurácia equivalente ao aprendizado passivo & Não se aplica \\
+
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+
+\caption{Revisão dos trabalhos utilizados como referência para o desenvolvimento do trabalho.}
+\label{tab:trabalhos}
+\end{table*}
+
+\end{document}
+\documentclass[a4paper,10pt, twocolumn]{article}
+\usepackage[a4paper,top=2cm,bottom=3cm,left=2cm,right=2cm,footskip=0.8cm]{geometry}
+\cite{Jabez2015Intrusion} & 365 & Jabez \& Muthukumar & 2015 & Proposta & NIDS & Anomalia & Não Sup. & NOF (Outlier Detection) & Tempo de CPU superior & KDD Cup 99 \\
+
+\cite{Othman2018Intrusion} & 305 & Othman et al. & 2018 & Proposta & NIDS & Anomalia & Supervisionada & SVMWithSGD (Spark) & 99,55\% (AUROC) & KDD Cup 99 \\
+
+\cite{Liao2013Intrusion} & 2463 & Liao et al. & 2013 & Revisão & Vários & AD, SD, SPA & Vários & Bayes, Game Theory, Data Mining & Alta Acurácia (em SVM/DM) & KDD Cup 99 \\
+
+\cite{Kazi2019network} & 327 & Taher et al. & 2019 & Estudo de Caso & NIDS & Anomalia & Supervisionada & SVM e ANN & 94,02\% (Acurácia) & NSL-KDD \\
+
+\cite{Saranya2020Performance} & 555 & Saranya et al. & 2020 & Revisão/Prop. & Ambos & Ambos + Híb. & Supervisionada & LDA, CART, RF & 99,81\% (Acurácia) & KDD-CUP \\
+
+\cite{Shah2018Performance} & 332 & Shah \& Issac & 2018 & Estudo Comp. & NIDS (Snort) & Híbrido & Supervisionada & SVM, DT, Fuzzy, Naive Bayes & SVM superior & Snort logs, DARPA, NSL-KDD \\
+
+\cite{Belavagi2016Performance} & 482 & Belavagi \& Muniyal & 2016 & Estudo de Caso & NIDS & Anomalia/Uso Ind. & Supervisionada & LR, SVM, GNB, RF & 99\% (Acurácia) & NSL-KDD \\
+
+\cite{Rathore2016RealTime} & 147 & Rathore et al. & 2017 & Proposta & NIDS & Anomalia & Supervisionada & REPTree, J48, SVM, NB & > 99\% (Taxa Ver. Pos.) & DARPA, KDD99, NSL-KDD \\
+
+\cite{Khraisat2019Survey} & 256 & Khraisat et al. & 2020 & Proposta & Ambos & Híbrido & Supervisionada & Stacking (C5.0 + One-Class SVM) & 97,04\% (ADFA) & NSL-KDD, ADFA \\
+
+\cite{solane2015using} & 175 & Duque \& Omar & 2015 & Proposta & NIDS context & Anomalia & Não Sup. & K-means (Clustering) & 81,61\% (Eficiência) & NSL-KDD \\
+
+\cite{emad2022intrusion} & 175 & Abdallah et al. & 2022 & Pesquisa & NIDS focus & Anomalia/Uso Ind. & Supervisionada & RF, SVM, LR, GNB, J48, DNN & 99,9\% (Acurácia em RF) & KDD99, NSL-KDD, CICIDS2017 \\
+
+\cite{James2023Introduction} & 1879 & James et al. & 2023 & Estudo Didático & Não se aplica & Não se aplica & Ambos & LR, DT, SVM, RF, KNN, PCA, K-means e outros & Não se aplica & Bases didáticas \\
 
 
 \bottomrule
